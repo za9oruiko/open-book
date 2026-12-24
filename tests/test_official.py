@@ -14,14 +14,12 @@ EMPTY = re.compile(r"^(Teil \d|Kapitel \d\.\d+)$|\((bleibt offen|gestrichen)\)$|
 
 
 def test_every_letter_is_read_exactly_once(questions, substances):
-    """All pages of the catalogue and every tenth page of the rules."""
-    for source, step in ((sources.EXAM, 1), (sources.RULES, 10)):
-        document = pypdfium2.PdfDocument(source.path)
-        for number in range(0, len(document), step):
-            page = document[number]
+    """On every page of the catalogue and of the rules."""
+    for source in (sources.EXAM, sources.RULES):
+        for number, page in enumerate(pypdfium2.PdfDocument(source.path), 1):
             letters = page.get_textpage().get_text_range().replace("\ufffe", pdf.HYPHEN).translate(pdf.SIGNS)
             read = "".join("".join(piece.text.split()) for piece in pdf.pieces(page))
-            assert Counter(read) == Counter("".join(letters.split())), (source.file, number + 1)
+            assert Counter(read) == Counter("".join(letters.split())), (source.file, number)
 
 
 def test_every_valid_question_is_read(questions):
