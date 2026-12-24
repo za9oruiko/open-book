@@ -16,6 +16,20 @@ from openbook.tables import Substance
 # Fonts differ in width. WCAG 1.4.12 asks a page to bear this much space between letters.
 WIDE_TEXT = "document.body.style.letterSpacing = '0.12em'"
 
+# Lists short words and numbers that are cut in two. Only a word that is longer than the line may be.
+CUT_WORDS = """() => {
+  const cut = [], texts = document.createTreeWalker(document.querySelector("main"), NodeFilter.SHOW_TEXT);
+  while (texts.nextNode()) {
+    for (const { 0: word, index } of texts.currentNode.data.matchAll(/\\S+/g)) {
+      const range = document.createRange();
+      range.setStart(texts.currentNode, index);
+      range.setEnd(texts.currentNode, index + word.length);
+      if (/^[^-/]{2,16}$/.test(word) && range.getClientRects().length > 1) cut.push(word);
+    }
+  }
+  return cut;
+}"""
+
 # Invented, so that no test depends on the real rules.
 RULES = [
     Rule(

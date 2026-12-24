@@ -6,7 +6,7 @@ import time
 
 import pytest
 import uvicorn
-from conftest import WIDE_TEXT
+from conftest import CUT_WORDS, WIDE_TEXT
 from test_api import ANSWER
 
 from openbook import api
@@ -97,3 +97,4 @@ def test_nothing_sticks_out_of_the_screen(page, loaded, monkeypatch, width):
     ask(view, "Welche begrenzte Menge gilt?")
     view.evaluate(WIDE_TEXT)
     assert view.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert view.evaluate(CUT_WORDS) == []

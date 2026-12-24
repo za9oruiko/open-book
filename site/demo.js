@@ -18,7 +18,7 @@ function question({ text, options, right, choice, reason, proven, rules }, index
     if (letter === right) line.classList.add("official");
     if (letter === choice) line.classList.add("chosen");
     const notes = [letter === right && "official answer", letter === choice && "chosen"].filter(Boolean);
-    if (notes.length) line.append(element("small", notes.join(", ")));
+    if (notes.length) line.append(" ", element("small", notes.join(", ")));
     choices.append(line);
   }
   inside.append(choices, element("p", reason));

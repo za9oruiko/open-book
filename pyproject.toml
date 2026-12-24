@@ -18,7 +18,13 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pixeltable-pgserver==0.7.2", "playwright==1.66.1", "pytest==9.2.0", "ruff==0.17.8"]
+dev = [
+    # PostgreSQL for the tests. Newer builds for Linux need AVX-512 or SVE, which many processors do not have.
+    "pixeltable-pgserver==0.3.1",
+    "playwright==1.66.1",
+    "pytest==9.2.0",
+    "ruff==0.17.8",
+]
 
 [tool.uv]
 package = false

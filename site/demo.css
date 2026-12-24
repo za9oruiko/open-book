@@ -9,7 +9,7 @@
 .paper summary { display: grid; grid-template-columns: 1.5rem 5rem 1fr; gap: 12px; padding: 12px 18px; cursor: pointer; list-style: none }
 .paper summary::-webkit-details-marker { display: none }
 .paper details[open] summary { font-weight: 600 }
-.number { color: var(--soft); font-variant-numeric: tabular-nums }
+.number { color: var(--soft); font-variant-numeric: tabular-nums; white-space: nowrap }
 .mark { font-weight: 650 }
 .mark.good { color: var(--good) }
 .mark.bad { color: var(--bad) }
@@ -18,7 +18,7 @@
 .options li { padding: 6px 10px; border-radius: 6px }
 .options .official { background: color-mix(in srgb, var(--good) 12%, transparent) }
 .options .chosen { font-weight: 600 }
-.options small { margin-left: 8px; color: var(--soft); font-weight: 400 }
+.options small { margin-left: 4px; color: var(--soft); font-weight: 400 }
 @media (max-width: 560px) {
   .paper summary { grid-template-columns: 1.5rem 1fr; gap: 2px 8px }
   .paper summary span:last-child { grid-column: 1 / -1 }

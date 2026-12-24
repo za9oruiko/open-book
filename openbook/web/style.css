@@ -41,7 +41,7 @@ p { margin: 0 0 12px }
 .narrow { max-width: 760px }
 main { padding-top: 40px; padding-bottom: 64px }
 .top { background: #191919; color: #ffffff }
-.top .wrap { display: flex; align-items: center; justify-content: space-between; min-height: 60px }
+.top .wrap { display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; justify-content: space-between; min-height: 60px }
 .top a { color: #ffffff; padding: 12px 0 }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 650 }
 .plate {
