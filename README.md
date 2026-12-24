@@ -19,7 +19,7 @@ flowchart LR
     C -->|no, twice| P[A person decides]
 ```
 
-**The rules are cut where the law cuts them.** Each numbered paragraph is one passage, each definition and each special provision too. With the same room for text, the search finds the right paragraph for 84% of the exam questions. The usual way, pieces of 1,000 characters, finds it for 80% at best. And only a passage that is a paragraph can be cited as one.
+**The rules are cut where the law cuts them.** Each numbered paragraph is one passage, each definition and each special provision too. Only the ones over 1,500 characters are split, if possible between two sentences. With the same room for text, the search finds the right paragraph for 84% of the exam questions. The usual way, pieces of 1,000 characters, finds it for 79% at best. And only a passage that is a paragraph can be cited as one.
 
 **Nothing gets lost on the way in.** Tests on the official PDFs prove that every letter is read exactly once and that every line ends up in a paragraph or a title. The file stores "≤" as a code without a meaning, and it still arrives as "≤". 10⁶ does not turn into 106. A footnote moves from the foot of the page to the paragraph it belongs to.
 
@@ -57,9 +57,9 @@ The search is measured on the 428 questions for which the catalogue names a narr
 | Same room for text, 10,000 characters | By words | By meaning | Both |
 | --- | ---: | ---: | ---: |
 | Cut by paragraph | 78% | 78% | **84%** |
-| Cut every 1,000 characters, 200 overlap | 80% | 66% | 79% |
+| Cut every 1,000 characters, 200 overlap | 79% | 62% | 78% |
 
-The model gets 16 passages. For 398 of the 428 questions (93%) the right paragraph is among them.
+The model gets 16 passages. For 393 of the 428 questions (92%) the right paragraph is among them.
 
 Search by words is BM25 in plain SQL. Search by meaning uses multilingual-e5-small, which runs on your own machine. The model is quantized, so on another processor these numbers can move by a point or two.
 

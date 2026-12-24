@@ -44,6 +44,8 @@ def pieces(page: pypdfium2.PdfPage) -> list[Piece]:
 
     Asking for the text inside a box would be shorter. But an "f" that leans into the next box is then read
     twice, and a quote is no longer word for word.
+
+    A letter counts with the room its font gives it. Its drawing is smaller, and "7.1" would become "7.1 ".
     """
     text = page.get_textpage()
     found: list[tuple[list[float], list[str], str, float]] = []
@@ -54,7 +56,7 @@ def pieces(page: pypdfium2.PdfPage) -> list[Piece]:
             if found and letter not in "\r\n":
                 found[-1][1].append(" ")
             continue
-        x0, y0, x1, y1 = text.get_charbox(i)
+        x0, y0, x1, y1 = text.get_charbox(i, loose=True)
         if letter == "\0" or x1 - x0 < 0.01 or y1 - y0 < 0.01:
             continue
         owner = ctypes.cast(raw.FPDFText_GetTextObject(text, i), ctypes.c_void_p).value
@@ -76,11 +78,14 @@ def _font(text: pypdfium2.PdfTextPage, i: int) -> str:
 def join(parts: list[Piece]) -> str:
     """The PDF stores a line in pieces. A space is only sometimes part of a piece."""
     out = ""
-    for before, piece in zip([None, *parts], parts, strict=False):
-        if before and piece.x0 - before.x1 > 2.2 and not out.endswith(" "):
+    for before, piece, after in zip([None, *parts], parts, [*parts[1:], None], strict=False):
+        if before and piece.x0 - before.x1 > 0.12 * piece.size and not out.endswith(" "):
             out += " "
-        elif before and out[-1:].isdigit() and _is_raised(piece, before):
-            out += "^" if re.search(r"\b10$", out) else " "  # 10^-3, but "Absatz 7.1.2.19.1 1)"
+        elif before and _is_raised(piece, before):
+            if piece.text.startswith("-") or re.search(r"\b10$", out):
+                out += "^"  # 10^-3
+            elif out[-1:].isdigit() or _is_mark(piece, after):
+                out += " "  # "Absatz 7.1.2.19.1 1)", or the number would be a different one
         out += piece.text
     return " ".join(out.split(" ")).strip(" ")
 
@@ -89,18 +94,23 @@ def _is_raised(piece: Piece, before: Piece) -> bool:
     return piece.size < 0.9 * before.size and piece.y0 > before.y0 + 1.5
 
 
+def _is_mark(piece: Piece, after: Piece | None) -> bool:
+    """The mark of a footnote ends with a small bracket. "m3" has none, and in "(5 m3)" it is a big one."""
+    small = after.text if after and after.size <= piece.size else ""
+    return bool(re.match(r"\S{1,2}\)", piece.text + small))
+
+
 def lines(page: pypdfium2.PdfPage, number: int) -> list[Line]:
     rows: list[list[Piece]] = []
-    for piece in sorted(pieces(page), key=lambda p: (-sum(_span(p)), p.x0)):
-        top, bottom = _span(piece)
+    for run in sorted(_runs(pieces(page)), key=lambda run: (-sum(_height(run)), run[0].x0)):
+        top, bottom = _height(run)
         for row in reversed(rows[-3:]):
-            tops, bottoms = zip(*map(_span, row), strict=True)
-            shared = min(max(tops), top) - max(min(bottoms), bottom)
-            if shared > 0.5 * min(max(tops) - min(bottoms), top - bottom):
-                row.append(piece)
+            above, below = _height(row)
+            if min(above, top) - max(below, bottom) > 0.5 * min(above - below, top - bottom):
+                row.extend(run)
                 break
         else:
-            rows.append([piece])
+            rows.append(run)
     out = []
     for row in rows:
         row.sort(key=lambda p: p.x0)
@@ -110,13 +120,28 @@ def lines(page: pypdfium2.PdfPage, number: int) -> list[Line]:
     return out
 
 
-def _span(piece: Piece) -> tuple[float, float]:
-    """Top and bottom. Commas and quotation marks count as high as letters, or they would leave their line."""
-    if re.fullmatch(r"[,;„‚ ]+", piece.text):
-        return piece.y0 + 6, piece.y0
-    if re.fullmatch(r"[“”‘’ ]+", piece.text):
-        return piece.y1, piece.y1 - 6
-    return piece.y1, piece.y0
+def _runs(parts: list[Piece]) -> list[list[Piece]]:
+    """Pieces that follow each other without a gap. They stay in one line: "m" and its raised "3"."""
+    out: list[list[Piece]] = []
+    for piece in parts:
+        last = out[-1][-1] if out else None
+        gap = abs(piece.x0 - last.x1) if last else 0
+        if (
+            last
+            and gap < 0.12 * last.size
+            and max(piece.y0, last.y0) - min(piece.y1, last.y1) < 0.5 * last.size
+        ):
+            out[-1].append(piece)
+        else:
+            out.append([piece])
+    return out
+
+
+def _height(run: list[Piece]) -> tuple[float, float]:
+    """Top and bottom of the big letters."""
+    size = max(piece.size for piece in run)
+    big = [piece for piece in run if piece.size > 0.9 * size]
+    return max(piece.y1 for piece in big), min(piece.y0 for piece in big)
 
 
 def read(path: Path, first: int = 1, last: int | None = None) -> list[Line]:

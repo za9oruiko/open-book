@@ -46,13 +46,20 @@ def _blocks(lines: list[pdf.Line], number: str = "") -> list[list[pdf.Line]]:
     out: list[list[pdf.Line]] = []
     for line in lines:
         before = out[-1][-1] if out else None
-        full = before and sum(len(other.text) for other in out[-1]) > LONGEST - 200
         close = before and before.page == line.page and abs(before.top - line.top) < 16
-        if close and not full and not (number == PROVISIONS and _provision(line)):
+        if close and not _is_full(out[-1]) and not (number == PROVISIONS and _provision(line)):
             out[-1].append(line)
         else:
             out.append([line])
     return out
+
+
+def _is_full(block: list[pdf.Line]) -> bool:
+    """Long paragraphs are cut after a sentence, if one ends in time, and never inside a word."""
+    length, end = sum(len(line.text) for line in block), block[-1].text
+    if end.endswith((".", ";", ":")):
+        return length > 0.6 * LONGEST
+    return length > LONGEST - 200 and not end.endswith(pdf.HYPHEN)
 
 
 def _body(page: pypdfium2.PdfPage, number: int) -> tuple[int, list[pdf.Line]]:

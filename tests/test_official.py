@@ -53,6 +53,13 @@ def test_no_sign_without_a_meaning_is_left(questions, regulations, substances):
     assert not re.search("[\ue000-\uf8ff]", everything)
 
 
+def test_numbers_are_not_torn_apart(regulations):
+    everything = " ".join(rule.text for rule in regulations)
+    assert "siehe Absatz 5.1.5.1.4 a)" in everything
+    assert "von mehr als 0,45 m3 (450 Liter)" in everything  # the "3" is a piece of its own
+    assert not re.search(r"\d \.\d", everything)
+
+
 def test_no_line_of_the_rules_is_lost(regulations, substances):
     """Every line is in a paragraph or a title, apart from one heading over deleted paragraphs."""
 
@@ -92,9 +99,10 @@ def test_a_footnote_stands_under_the_paragraph_that_has_its_mark(regulations):
 
 
 def test_rules_are_read_in_order_and_with_text(regulations):
-    assert len(regulations) == 3320
+    assert len(regulations) == 3329
     assert all(rule.text and rule.page for rule in regulations)
-    assert max(len(rule.text) for rule in regulations) < 2100
+    assert max(len(rule.text) for rule in regulations) < 1600
+    assert not any(rule.text.endswith("-") for rule in regulations)  # never cut inside a word
     assert len({rule.number for rule in regulations}) > 2000
 
 
