@@ -26,7 +26,7 @@ def changed(passage: int = 1, quote: str = "Rauchen an Bord ist verboten") -> di
     ("quote", "real"),
     [
         ("Das Rauchen an Bord ist verboten", True),
-        ("das  Rauchen an Bord\nist verboten", True),  # case and line breaks do not matter
+        ("das  Rauchen an Bord\nist verboten,außer", True),  # case and spaces do not matter
         ("„... Rauchen an Bord ist verboten, …“", True),  # nor does what stands around the quote
         ("Das Rauchen ... außer im Steuerhaus", False),  # the part left out may turn the meaning around
         ("Das Rauchen an Bord ist erlaubt", False),

@@ -5,7 +5,7 @@ import re
 from openbook.search import RULE, Passage
 
 SAME = str.maketrans("„“”‚’–—−º\n", '"""\'\'---° ')
-AROUND = " .…\"'"  # what a model likes to put around a quote
+AROUND = " .…\"'()[]"  # what a model likes to put around a quote
 
 
 def plain(text: str) -> str:
@@ -16,12 +16,14 @@ def plain(text: str) -> str:
 def find(quote: str, text: str) -> str:
     """The quote as it stands in the text, or nothing if it is not there word for word and in one piece.
 
-    It must not begin or end inside a word or a number, so "zulässig" is no quote from "unzulässig".
+    Only spaces may differ. The quote must not begin or end inside a word or a number, so "zulässig" is
+    no quote from "unzulässig".
     """
-    words = " ".join(plain(quote).split()).strip(AROUND)
+    words = plain(quote).strip(AROUND)
     if len(words) < 15:  # too short to prove anything
         return ""
-    found = re.search(rf"(?<!\w)(?<!\d[.,]){re.escape(words)}(?![.,]?\w)", plain(text))
+    letters = r"\s*".join(map(re.escape, "".join(words.split())))
+    found = re.search(rf"(?<!\w)(?<!\d[.,]){letters}(?![.,]?\w)", plain(text))
     return text[slice(*found.span())] if found else ""
 
 
