@@ -1,5 +1,7 @@
 """The model may claim anything. What counts is checked here."""
 
+from dataclasses import replace
+
 import httpx
 import pytest
 
@@ -82,6 +84,14 @@ def test_the_quote_that_is_shown_comes_from_the_rules(model):
     typed = changed(quote="DAS RAUCHEN an Bord  ist verboten")
     result = answer.with_proof(model(typed), "Darf man rauchen?", [SMOKING], Usage(), exam=True)
     assert [proof.quote for proof in result.proofs] == ["Das Rauchen an Bord ist verboten"]
+
+
+def test_the_reader_sees_paragraphs_and_not_passage_numbers(model):
+    said = "Das zeigen die Passagen [2], 1 und 3. Passage 2 oder Passage 7.1.2 gilt."
+    seen = "Das zeigen die Passagen 7.1.3, 7.1.2 und 3. Passage 7.1.3 oder Passage 7.1.2 gilt."
+    passages = [SMOKING, replace(SMOKING, number="7.1.3")]
+    result = answer.with_proof(model(GOOD | {"reason": said}), "Rauchen?", passages, Usage(), exam=True)
+    assert result.fields["reason"] == seen
 
 
 def test_a_correct_answer_needs_one_call(model):

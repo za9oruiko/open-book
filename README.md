@@ -2,6 +2,11 @@
 
 An assistant for the ADN, the rules for carrying dangerous goods on the Danube, the Rhine and other inland waterways. Every answer names its paragraph and quotes it word for word.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/demo-dark.png">
+  <img src="docs/demo-light.png" alt="Two states of the page. Asked for the limited quantity of UN 1170, the assistant asks back for the packing group. One click later it answers with one litre and quotes row 1 of 2 of table A, page 395.">
+</picture>
+
 How good is it? Whoever commands a vessel with dangerous goods [has to pass an official exam](https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=840), and [may keep the rule book open](https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=920) while doing it. The question catalogue is public and gives the right answers, so the assistant sits the same exam.
 
 RESULTS
@@ -68,8 +73,9 @@ Search by words is BM25 in plain SQL. Search by meaning uses multilingual-e5-sma
 ## Limits
 
 - **Not legal advice.** A dangerous goods safety adviser makes the final decision, and the page says so.
-- **A right letter is not a right reason.** The exam is multiple choice. That is why the table also shows how many answers came with a checked quote. The check proves that the quote is real, not that it settles the question.
-- **It reads text only.** 28 questions come with a picture, most of them danger labels, and the assistant does not see it. Drawings and charts in the rules arrive as loose words. One "≥", on page 64, is printed as an underlined ">" and is read as ">".
+- **A right letter is not a right reason.** The exam is multiple choice. That is why the table also shows how many answers came with a checked quote. The check proves that the quote is real, not that it settles the question. Five of the 41 answers with proof are wrong.
+- **The exam uses the words of the rules, people do not.** "Darf man an Bord rauchen?" finds the ban on smoking. "Darf an Deck geraucht werden, wenn gefährliche Güter an Bord sind?" misses it, and the page shows the closest paragraphs instead of an answer.
+- **It reads text only.** 29 questions come with a picture, almost always a danger label, and the assistant does not see it. Drawings, charts and small tables inside a paragraph arrive as loose words. One "≥", on page 64, is printed as an underlined ">" and is read as ">".
 - **It asks back for table A only.** Table C, for tank vessels, often has more than one row per substance too. There the model gets the rows and has to say what the answer depends on.
 - **German only.** Rules, questions and search are in German.
 - **The 2025 edition.** The database can hold several editions side by side, but only this one has been tested.

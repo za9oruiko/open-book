@@ -22,6 +22,9 @@ function question({ text, options, right, choice, reason, proven, rules }, index
     choices.append(line);
   }
   inside.append(choices, element("p", reason));
+  if (text.includes("abgebildet")) {
+    inside.append(element("p", "This question shows a picture. The assistant reads text only and did not see it.", "note"));
+  }
   if (!proven) inside.append(element("p", "No proof: the assistant would pass this question on to a person.", "note"));
   inside.append(...rules.map(proof));
 

@@ -1,6 +1,7 @@
 """From a question to an answer with proof, or to an honest "I cannot prove it"."""
 
 import json
+import re
 from dataclasses import dataclass
 
 from openbook import check
@@ -77,6 +78,18 @@ def show(passages: list[Passage]) -> str:
     )
 
 
+def named(text: str, passages: list[Passage]) -> str:
+    """The model knows the passages by number, the reader by name: "Passage 2" becomes "Passage 7.1.2"."""
+
+    def name(number: re.Match) -> str:
+        n = int(number[1])
+        return passages[n - 1].label if 1 <= n <= len(passages) else number[0]
+
+    one = r"\[?(\d+)\]?(?!\.?\d)"
+    listed = rf"\b[Pp]assage[ns]? {one}(?:(?:,| und| oder| bis| and| or| to) {one})*"
+    return re.sub(listed, lambda found: re.sub(one, name, found[0]), text)
+
+
 def with_proof(
     model: Model, question: str, passages: list[Passage], usage: Usage, exam: bool = False
 ) -> Result:
@@ -102,6 +115,7 @@ def with_proof(
         Proof(source.label, source.page, check.find(quote, source.body) or quote)
         for source, quote in ((passages[n - 1], quote) for n, quote in cited if 1 <= n <= len(passages))
     ]
+    fields |= {field: named(fields[field], passages) for field in ("reason", "answer") if field in fields}
     return Result(fields, proofs, fields["settled"] and bool(proofs) and not problems)
 
 
