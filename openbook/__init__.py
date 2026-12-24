@@ -1,1 +1,1 @@
-"""Answers questions about the ADN and proves every answer."""
+"""Answers questions about the ADN and shows the rule behind every answer."""

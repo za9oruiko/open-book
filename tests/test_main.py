@@ -104,16 +104,17 @@ def test_a_trial_does_not_shorten_the_published_result(run, loaded, model, tmp_p
     assert len(score.read(tmp_path / "results/model-memory.csv")) == len(POOL)
 
 
-def test_the_readme_must_show_the_published_results(run, tmp_path, monkeypatch):
+def test_the_document_must_show_the_published_results(run, tmp_path, monkeypatch):
     monkeypatch.setattr(program, "catalogue", lambda: POOL)
     trial = [q for paper in exam.sample_papers(POOL).values() for q in paper]
     sit.publish(
         [answered(q) | {"tokens_in": 1, "tokens_out": 1, "rules": []} for q in trial],
         tmp_path / "results/m-search.csv",
     )
-    (tmp_path / "README.md").write_text("Nothing here yet.")
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs/results.md").write_text("Nothing here yet.")
     with pytest.raises(SystemExit, match="differs"):
         run("score", "--check")
     runs = {"m-search": score.read(tmp_path / "results/m-search.csv")}
-    (tmp_path / "README.md").write_text(f"# Results\n\n{score.table(runs, POOL)}\n")
+    (tmp_path / "docs/results.md").write_text(f"# Results\n\n{score.table(runs, POOL)}\n")
     run("score", "--check")

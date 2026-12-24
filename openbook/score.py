@@ -89,7 +89,7 @@ def papers(questions: list[Question], rows: list[dict]) -> str:
 
 
 def table(runs: dict[str, list[dict]], questions: list[Question]) -> str:
-    """The results as they stand in the README: what the rules add, and what a proof is worth."""
+    """The results as they stand in docs/results.md: what the rules add, and what a proof is worth."""
     by_id = {q.id: q for q in questions}
     models = sorted({name.rsplit("-", 1)[0] for name in runs})
     first = ["| Right answers | From memory | With the search | With the official paragraph |"]

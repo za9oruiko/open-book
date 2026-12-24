@@ -77,8 +77,8 @@ def show(given: argparse.Namespace) -> None:
     runs = {path.stem: score.read(path) for path in sorted(RESULTS.glob("*.csv"))}
     table = score.table(runs, questions)
     print(table)
-    if given.check and table not in Path("README.md").read_text():
-        sys.exit("The table in README.md differs from the published results.")
+    if given.check and table not in Path("docs/results.md").read_text():
+        sys.exit("The table in docs/results.md differs from the published results.")
 
 
 def paper(given: argparse.Namespace) -> None:
@@ -122,7 +122,9 @@ def main() -> None:
     taking.add_argument("--papers", action="store_true", help="only two papers of 30 questions, as a trial")
     taking.add_argument("--workers", type=int, default=8)
     taking.add_argument("--limit", type=float, default=0.5, help="start no question after this many dollars")
-    commands.choices["score"].add_argument("--check", action="store_true", help="compare with README.md")
+    commands.choices["score"].add_argument(
+        "--check", action="store_true", help="compare with docs/results.md"
+    )
     commands.choices["paper"].add_argument("run_name", help="for example claude-haiku-5.5-search")
     commands.choices["paper"].add_argument("model", help="how the page names the model")
     given = parser.parse_args()
