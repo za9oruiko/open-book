@@ -23,7 +23,7 @@ flowchart LR
 
 **Nothing gets lost on the way in.** Tests compare the text with the official PDFs: no letter is missing or read twice, and every line of the rules ends up in a paragraph, a title or a table. The file stores "≤" as a code without a meaning, and it still arrives as "≤". 10⁶ does not turn into 106. A footnote moves from the foot of the page to the paragraph it belongs to.
 
-**Table rows are looked up, not searched.** Two tables with 3,624 rows hold the numbers for each substance. When a question names a UN number (101 exam questions do), the assistant takes the rows that fit it, up to eight, and hands them to the model in words, not as a grid. The table also names the paragraph that explains a column. If the question is about the blue cones, for example, 7.1.5 comes along.
+**Table rows are looked up, not searched.** Two tables with 3,624 rows hold the numbers for each substance. When a question names a UN number (101 exam questions do), the assistant takes the rows that fit it, up to twelve, and hands them to the model in words, not as a grid. The table also names the paragraph that explains a column. If the question is about the blue cones, for example, 7.1.5 comes along.
 
 **It asks back, and the model has no say in it.** "What is the limited quantity for UN 1170?" has two answers, 1 L or 5 L, depending on the packing group. The code compares the rows of table A and asks for the detail that tells them apart. A test goes through all 2,354 substances and nine columns. In 926 cases the rows disagree. In 925 of them it asks, and every possible reply leads to an answer. The last one is nine gas cartridges that differ only in the code the question asks for.
 
@@ -61,7 +61,7 @@ The search is measured on the 428 questions for which the catalogue names narrow
 | Cut by paragraph | 78% | 78% | **84%** |
 | Cut every 1,000 characters, 200 overlap | 78% | 63% | 78% |
 
-The model gets 16 passages. For 393 of the 428 questions (92%) the right paragraph is among them.
+Question by question, with both searches: 47 are found only when the rules are cut by paragraph, 24 only when they are cut by length. The model gets 16 paragraphs. For 395 of the 428 questions (92%) the right one is among them.
 
 Search by words is BM25 in plain SQL. Search by meaning uses multilingual-e5-small, which runs on your own machine. The model is quantized, so on another processor these numbers can move by a point or two.
 

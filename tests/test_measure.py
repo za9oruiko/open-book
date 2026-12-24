@@ -21,11 +21,13 @@ def test_blind_pieces_hold_all_of_every_rule():
     assert all(held[i] > 0.999 for i in range(len(rules)))
 
 
-@pytest.mark.parametrize(("share", "room", "found"), [(1.0, 10_000, 1), (0.4, 10_000, 0), (1.0, 1, 0)])
+@pytest.mark.parametrize(
+    ("share", "room", "found"), [(1.0, 10_000, True), (0.4, 10_000, False), (1.0, 1, False)]
+)
 def test_a_rule_is_found_with_half_of_its_text_in_the_room(loaded, db, monkeypatch, share, room, found):
     """Lüftung (7.1.3) never comes first for this question, so it needs room behind another passage."""
     monkeypatch.setattr(measure, "ROOM", room)
     ids = dict(db.execute("select number, id from passage where edition = 'Test'").fetchall())
     target = measure.Target(QUESTION, Words().queries([QUESTION])[0], frozenset([ids["7.1.3"]]))
-    results = dict(measure.hits(db, "Test", [target], lambda i: {i: share}))
-    assert results["by meaning"].hits == found
+    results = measure.hits(db, "Test", [target], lambda i: {i: share})
+    assert results["by meaning"] == [found]

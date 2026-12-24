@@ -52,14 +52,14 @@ def targets(assistant: Assistant, questions: list[Question]) -> list[Target]:
 
 def hits(
     db: psycopg.Connection, edition: str, asked: list[Target], holds: Callable[[int], dict[int, float]]
-) -> Iterator[tuple[str, Share]]:
-    """Questions with an official paragraph among the best results that fit into the room.
+) -> dict[str, list[bool]]:
+    """For each question: is an official paragraph among the best results that fit into the room?
 
     `holds` says how much of which paragraph a passage has.
     """
     every = db.execute("select id from passage where edition = %s", [edition]).fetchall()
     sizes = {p.id: len(answer.show([p])) for p in search.fetch(db, [i for (i,) in every])}
-    good = dict.fromkeys(("by words", "by meaning", "by both"), 0)
+    good: dict[str, list[bool]] = {"by words": [], "by meaning": [], "by both": []}
     for target in asked:
         words = search.by_words(db, edition, target.text)
         meaning = search.by_meaning(db, edition, target.vector)
@@ -70,9 +70,8 @@ def hits(
                 if used > ROOM and seen:
                     break
                 seen.update(holds(i))
-            good[how] += any(seen[passage] >= 0.5 for passage in target.passages)
-    for how, count in good.items():
-        yield how, Share(count, len(asked))
+            good[how].append(any(seen[passage] >= 0.5 for passage in target.passages))
+    return good
 
 
 def cut(rules: list[Rule]) -> tuple[list[Rule], list[dict[int, float]]]:
@@ -104,20 +103,26 @@ def compare(
     pieces, holds = cut(rules)
     vectors = store.embed(pieces, assistant.embedder)
     with assistant.db.connection() as db:
-        for how, found in hits(db, assistant.edition, asked, lambda i: {i: 1.0}):
-            yield f"cut by rule, {how}", found
+        by_rule = hits(db, assistant.edition, asked, lambda i: {i: 1.0})
+        yield from _shares("cut by rule", by_rule)
         first = _first(db, assistant.edition)
         store.add(db, PIECES, pieces, [], vectors)
         start = _first(db, PIECES)
-        for how, found in hits(
-            db, PIECES, asked, lambda i: {first + n: share for n, share in holds[i - start].items()}
-        ):
-            yield f"{PIECES}, {how}", found
+        blind = hits(db, PIECES, asked, lambda i: {first + n: share for n, share in holds[i - start].items()})
+        yield from _shares(PIECES, blind)
         db.rollback()
+    pairs = Counter(zip(by_rule["by both"], blind["by both"], strict=True))
+    yield "found by both only when cut by rule", Share(pairs[True, False], len(asked))
+    yield f"found by both only when cut {PIECES}", Share(pairs[False, True], len(asked))
     ways = {"the search alone": _search_alone, "the whole look-up": _whole_look_up}
     for name, way in ways.items():
         good = sum(bool(way(assistant, target) & target.passages) for target in asked)
-        yield f"{ENOUGH} passages, {name}", Share(good, len(asked))
+        yield f"{ENOUGH} paragraphs, {name}", Share(good, len(asked))
+
+
+def _shares(name: str, found: dict[str, list[bool]]) -> Iterator[tuple[str, Share]]:
+    for how, good in found.items():
+        yield f"{name}, {how}", Share(sum(good), len(good))
 
 
 def _search_alone(assistant: Assistant, target: Target) -> set[int]:
