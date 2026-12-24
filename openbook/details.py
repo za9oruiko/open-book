@@ -167,6 +167,6 @@ def _in_words(row: Substance, place: int, of: int, number: int) -> Passage:
         f"UN {row.un}" + (f", Zeile {place} von {of}" if of > 1 else ""),
         "",
         "Verzeichnis der gefährlichen Güter",
-        f"{row.name}. {'; '.join(cells)}.",
+        f"{row.name}. {'; '.join(cells).rstrip('.')}.",
         row.page,
     )

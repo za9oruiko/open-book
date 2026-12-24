@@ -1,7 +1,7 @@
 {
  "model": "Qwen3.5 4B, on a laptop",
  "pass": 25,
- "seconds": 45,
+ "seconds": 46,
  "answers": [
   {
    "text": "Wie lange unterliegt ein Schiff den Vorschriften des ADN?",
@@ -230,7 +230,7 @@
    },
    "right": "C",
    "choice": "C",
-   "reason": "Die Passage 14 enthält die vollständige Liste der erforderlichen Angaben für das Beförderungspapier, unter der sich explizit die Adresse des Empfängers findet. Die anderen Optionen (Herstelleradresse, Schiffsnummer, Ablaufdatum des Zulassungszeugnisses) sind in dieser Liste nicht enthalten.",
+   "reason": "Die Passage 5.4.1.1.1 enthält die vollständige Liste der erforderlichen Angaben für das Beförderungspapier, unter der sich explizit die Adresse des Empfängers findet. Die anderen Optionen (Herstelleradresse, Schiffsnummer, Ablaufdatum des Zulassungszeugnisses) sind in dieser Liste nicht enthalten.",
    "proven": false,
    "rules": []
   },
@@ -244,7 +244,7 @@
    },
    "right": "A",
    "choice": "A",
-   "reason": "Die Passagen 5, 8 und 9 bestätigen, dass die schriftlichen Weisungen den detaillierten Handlungsanweisungen bei Unfällen oder Zwischenfällen enthalten, während der Stauplan nur die Ladungsverteilung dokumentiert.",
+   "reason": "Die Passagen 5.4.3.5, 5.4.3.3 und 5.4.3.1 bestätigen, dass die schriftlichen Weisungen den detaillierten Handlungsanweisungen bei Unfällen oder Zwischenfällen enthalten, während der Stauplan nur die Ladungsverteilung dokumentiert.",
    "proven": false,
    "rules": []
   },
@@ -441,21 +441,8 @@
    "right": "C",
    "choice": "C",
    "reason": "Zink-Aschen (UN 1435) sind gemäß Tabelle A Stoffe, die eine Lüftungsmaßnahme VE03 erfordern, die nur für lose Schüttung oder unverpackte Beförderung gilt. Die Regel VE03 verlangt, dass Laderäume mit voller Ventilatorleistung gelüftet werden müssen, wenn die Konzentration von entzündbaren Gasen und Dämpfen 10 % der UEG übersteigt.",
-   "proven": true,
-   "rules": [
-    {
-     "rule": "3.2.1 Tabelle A UN 1435",
-     "page": 408,
-     "quote": "ZINK-ASCHEN. Klasse: 4.3; Klassifizierungscode: W2; Verpackungsgruppe: III; Gefahrzettel: 4.3; Begrenzte Mengen: 1 kg; Freigestellte Mengen: E1; Beförderung zugelassen: B; Ausrüstung erforderlich: PP, EX, A; Lüftung: VE01, VE03; Maßnahmen während des Ladens, Löschens und Beförderns: LO03 HA07, IN01, HA08 IN03; Anzahl der Kegel/Lichter: 0; Bemerkungen: VE03, LO03, HA07, IN01 und IN03 gelten nur, wenn der Stoff in loser Schüttung oder unverpackt befördert wird",
-     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=408"
-    },
-    {
-     "rule": "7.1.6.12",
-     "page": 867,
-     "quote": "VE01: Laderäume, die diese Stoffe enthalten, müssen mit der vollen Leistung der Ventilatoren gelüftet werden, wenn nach Messung festgestellt wird, dass die Konzentration an von aus der Ladung herrührenden entzündbaren Gasen und Dämpfen 10 % der UEG übersteigt. Diese Messung ist sofort nach dem Beladen durchzuführen. Eine Kontrollmessung muss nach einer Stunde wiederholt werden. Diese Messergebnisse müssen schriftlich festgehalten werden",
-     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=867"
-    }
-   ]
+   "proven": false,
+   "rules": []
   },
   {
    "text": "Unter welchen Bedingungen braucht gemäß ADN bei der Beförderung in loser Schüttung ein Laderaum nicht gereinigt zu werden?",

@@ -123,13 +123,11 @@ def rows(page: pypdfium2.PdfPage, number: int) -> list[Substance]:
     found = []
     for top, bottom in zip(levels, levels[1:], strict=False):
         inside = [p for p in parts if bottom < (p.y0 + p.y1) / 2 < top]
-        cells: dict[str, list[pdf.Piece]] = {}
+        text: dict[str, str] = {}
         for slot in range(len(columns)):
             column = names.get(slot, "11")  # column 11 of table A is three narrow columns under one heading
-            cells.setdefault(column, []).extend(
-                p for p in inside if _slot(columns, (p.x0 + p.x1) / 2) == slot
-            )
-        text = {name: _cell(got) for name, got in cells.items()}
+            cell = _cell([p for p in inside if _slot(columns, (p.x0 + p.x1) / 2) == slot])
+            text[column] = f"{text.get(column, '')} {cell}".strip()
         if re.fullmatch(r"\d{4}", text.get("1", "")):
             found.append(
                 Substance(table, text["1"], text["2"], number, {c: text.get(c, "") for c in COLUMNS[table]})

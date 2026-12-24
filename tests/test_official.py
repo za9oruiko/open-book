@@ -132,5 +132,6 @@ def test_known_rows_of_the_substance_table(substances):
         "1 L",
         "1",
     )
+    assert rows["A", "1435"].cells["11"] == "LO03 HA07, HA08 IN01, IN03"  # three narrow columns, two lines
     assert rows["C", "1055"].cells["15"] == "T2 1) 12)"  # class T2 and two footnotes, not "T21"
     assert Counter(s.table for s in substances[0]) == {"A": 2946, "C": 678}

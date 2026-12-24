@@ -114,6 +114,13 @@ def test_the_packing_groups_in_a_question(question, groups):
     assert details.packing_groups(question) == groups
 
 
+def test_a_table_row_is_one_sentence_with_one_full_stop():
+    [found] = details.as_passages("UN 9004", [row("9004", "NAME", "II", "1 L", **{"13": "Nur lose."})])
+    assert (
+        found.body == "NAME. Klasse: 3; Verpackungsgruppe: II; Begrenzte Mengen: 1 L; Bemerkungen: Nur lose."
+    )
+
+
 def test_two_packing_groups_leave_the_question_open():
     assert details.missing("Welche begrenzte Menge gilt für UN 9001, VG II oder III?", of("9001"))
 

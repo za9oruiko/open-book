@@ -1,6 +1,6 @@
 # open-book
 
-An assistant for the ADN, the rules for carrying dangerous goods on the Danube, the Rhine and other inland waterways. Every answer names its paragraph and quotes it word for word.
+An assistant for the ADN, the rules for carrying dangerous goods on the Danube, the Rhine and other inland waterways. Every answer names its paragraph and quotes it word for word. Without that proof it gives no answer, and a person decides.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/demo-dark.png">
@@ -9,7 +9,21 @@ An assistant for the ADN, the rules for carrying dangerous goods on the Danube, 
 
 How good is it? Whoever commands a vessel with dangerous goods [has to pass an official exam](https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=840), and [may keep the rule book open](https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=920) while doing it. The question catalogue is public and gives the right answers, so the assistant sits the same exam.
 
-RESULTS
+| Right answers | From memory | With the search | With the official paragraph |
+| --- | ---: | ---: | ---: |
+| qwen3.5-4b | 37 of 59 (63%) | 50 of 59 (85%) | 42 of 46 (91%) |
+
+| With the search | Papers passed | Answers with proof | Right among these | Proof is the official paragraph | Seconds | Cost |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| qwen3.5-4b | 1 of 2 | 40 of 59 (68%) | 35 of 40 (88%) | 34 of 37 (92%) | 48 | $0.00 |
+
+This is a trial with a small free model on a laptop, Qwen3.5 with 4 billion parameters. It sat one paper for dry cargo and one for tank vessels, drawn by the official rule, 59 different questions in all. A paper has 30 questions, and 25 right answers pass it.
+
+- **With the rules open it passes one of the two.** It gets 27 right for dry cargo and 23 for tank vessels. From memory it fails both, with 18 and 20.
+- **The last column shows what a perfect search would bring.** The model gets the paragraph that the catalogue names, which is possible for 46 of the questions. On these 46 it gets 42 right this way, 38 with the search and 25 from memory.
+- **59 questions are a small sample.** The true share with the search lies between 74% and 92% (95% interval).
+
+[The paper for dry cargo](https://13i4notbih-rgb.github.io/open-book/) can be read question by question, wrong answers included.
 
 ## How it works
 
@@ -24,7 +38,7 @@ flowchart LR
     C -->|no, twice| P[A person decides]
 ```
 
-**The rules are cut where the law cuts them.** Each numbered paragraph is one passage, each definition and each special provision too. Only the ones over 1,500 characters are split, if possible between two sentences. With the same room for text, the search finds the right paragraph for 84% of the exam questions. The usual way, pieces of 1,000 characters, finds it for 78%. And only a passage that is a paragraph can be cited as one.
+**The rules are cut where the law cuts them.** Each numbered paragraph is one passage, each definition and each special provision too. Only the ones over 1,500 characters are split, if possible between two sentences. With the same room for text, the search finds the right paragraph for 84% of 428 exam questions. The usual way, pieces of 1,000 characters, finds it for 78%. And only a passage that is a paragraph can be cited as one.
 
 **Nothing gets lost on the way in.** Tests compare the text with the official PDFs: no letter is missing or read twice, and every line of the rules ends up in a paragraph, a title or a table. The file stores "≤" as a code without a meaning, and it still arrives as "≤". 10⁶ does not turn into 106. A footnote moves from the foot of the page to the paragraph it belongs to.
 
@@ -57,7 +71,7 @@ openbook exam search --limit 1.00   # all 691 questions, no new one after a doll
 openbook score
 ```
 
-The questions come from the [official catalogue](https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_Fragenkatalog_2025_Allgemein_de.pdf). It holds 731 numbers, 40 of them withdrawn. A paper has 30 questions, a fixed number per topic, and 25 right answers pass it. The answers of each run are in [`results/`](results).
+The questions come from the [official catalogue](https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_Fragenkatalog_2025_Allgemein_de.pdf). It holds 731 numbers, 40 of them withdrawn. The answers of each run are in [`results/`](results).
 
 The search is measured on the 428 questions for which the catalogue names narrow sources, at most twelve passages each.
 
@@ -73,7 +87,7 @@ Search by words is BM25 in plain SQL. Search by meaning uses multilingual-e5-sma
 ## Limits
 
 - **Not legal advice.** A dangerous goods safety adviser makes the final decision, and the page says so.
-- **A right letter is not a right reason.** The exam is multiple choice. That is why the table also shows how many answers came with a checked quote. The check proves that the quote is real, not that it settles the question. Five of the 41 answers with proof are wrong.
+- **A right letter is not a right reason.** The exam is multiple choice. That is why the table also shows how many answers came with a checked quote. The check proves that the quote is real, not that it settles the question. Five of the 40 answers with proof are wrong.
 - **The exam uses the words of the rules, people do not.** "Darf man an Bord rauchen?" finds the ban on smoking. "Darf an Deck geraucht werden, wenn gefährliche Güter an Bord sind?" misses it, and the page shows the closest paragraphs instead of an answer.
 - **It reads text only.** 29 questions come with a picture, almost always a danger label, and the assistant does not see it. Drawings, charts and small tables inside a paragraph arrive as loose words. One "≥", on page 64, is printed as an underlined ">" and is read as ">".
 - **It asks back for table A only.** Table C, for tank vessels, often has more than one row per substance too. There the model gets the rows and has to say what the answer depends on.
