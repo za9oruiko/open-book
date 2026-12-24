@@ -8,6 +8,7 @@ import threading
 from pathlib import Path
 
 import pytest
+from conftest import WIDE_TEXT
 
 ROOT = Path(__file__).parent.parent
 PAPER = json.loads((ROOT / "site/paper.json").read_text())
@@ -63,4 +64,5 @@ def test_every_proof_links_to_the_official_file(demo):
 def test_it_fits_on_a_phone(demo):
     demo.set_viewport_size({"width": 320, "height": 700})
     demo.locator("#paper details").evaluate_all("all => all.forEach(one => one.open = true)")
+    demo.evaluate(WIDE_TEXT)
     assert demo.evaluate("document.documentElement.scrollWidth <= innerWidth")

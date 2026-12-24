@@ -6,9 +6,12 @@ import time
 
 import pytest
 import uvicorn
+from conftest import WIDE_TEXT
 from test_api import ANSWER
 
 from openbook import api
+from openbook.answer import Proof
+from openbook.assistant import Reply
 
 
 @pytest.fixture
@@ -86,7 +89,11 @@ def test_a_failure_is_shown_and_the_page_stays_usable(page):
 
 
 @pytest.mark.parametrize("width", [320, 1280])
-def test_nothing_sticks_out_of_the_screen(page, width):
-    view = page(ANSWER, viewport={"width": width, "height": 800})
-    ask(view, "Darf man an Bord rauchen?")
+def test_nothing_sticks_out_of_the_screen(page, loaded, monkeypatch, width):
+    name = "ETHYLENGLYCOLMONOMETHYLETHERACETAT"  # one word, from table A
+    reply = Reply("needs_detail", name, name, [Proof(name, 1, name)], {name: name})
+    monkeypatch.setattr(loaded, "ask", lambda *_: reply)
+    view = page(viewport={"width": width, "height": 800})
+    ask(view, "Welche begrenzte Menge gilt?")
+    view.evaluate(WIDE_TEXT)
     assert view.evaluate("document.documentElement.scrollWidth <= innerWidth")

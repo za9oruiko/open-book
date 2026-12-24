@@ -13,6 +13,9 @@ from openbook.model import Model
 from openbook.rules import Rule
 from openbook.tables import Substance
 
+# Fonts differ in width. WCAG 1.4.12 asks a page to bear this much space between letters.
+WIDE_TEXT = "document.body.style.letterSpacing = '0.12em'"
+
 # Invented, so that no test depends on the real rules.
 RULES = [
     Rule(
