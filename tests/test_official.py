@@ -53,6 +53,12 @@ def test_no_sign_without_a_meaning_is_left(questions, regulations, substances):
     assert not re.search("[\ue000-\uf8ff]", everything)
 
 
+def test_names_in_capitals_keep_their_hyphen_at_the_end_of_a_line(questions, regulations, substances):
+    everything = f"{questions} {regulations} {substances[0]}"
+    assert "ES-TRIN" in everything and "LITHIUM-IONEN-BATTERIEN" in everything
+    assert not re.search("ESTRIN|IONENBATTERIEN|LITHIUMMETALL", everything)
+
+
 def test_numbers_are_not_torn_apart(regulations):
     everything = " ".join(rule.text for rule in regulations)
     assert "siehe Absatz 5.1.5.1.4 a)" in everything

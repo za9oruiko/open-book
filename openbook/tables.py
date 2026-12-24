@@ -1,7 +1,7 @@
 """Tables A and C: one row per substance, read along the ruled lines of the PDF."""
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import pypdfium2
@@ -97,7 +97,8 @@ def read(path: Path) -> tuple[list[Substance], set[int]]:
         found += got
         if got or _is_index(page):
             pages.add(number)
-    return found, pages
+    mend = pdf.hyphens(path)
+    return [replace(row, name=mend(row.name)) for row in found], pages
 
 
 def _is_index(page: pypdfium2.PdfPage) -> bool:

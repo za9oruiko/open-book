@@ -17,7 +17,6 @@ PAPER = json.loads((ROOT / "site/paper.json").read_text())
 def address():
     subprocess.run(["sh", "site/build.sh"], cwd=ROOT, check=True)
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT / "out/site")
-    handler.log_message = lambda *_: None
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{server.server_port}/"

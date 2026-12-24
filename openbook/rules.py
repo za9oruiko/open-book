@@ -1,7 +1,7 @@
 """The rules as numbered paragraphs, the way people cite them: 7.1.4.1.1, 1.2.1 "Haltezeit"."""
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import takewhile
 from pathlib import Path
 
@@ -115,7 +115,11 @@ def parse(path: Path, skip: set[int]) -> list[Rule]:
         titles[number] = _flow(heading)
         if notes:  # what a chapter says before its first paragraph is cited by the number of the chapter
             found.append((number, [line for block in notes for line in block]))
-    return _rules(sorted(found, key=lambda rule: _key(rule[0])), titles)
+    mend = pdf.hyphens(path)
+    return [
+        replace(rule, **{part: mend(getattr(rule, part)) for part in ("entry", "title", "path", "text")})
+        for rule in _rules(sorted(found, key=lambda rule: _key(rule[0])), titles)
+    ]
 
 
 def _marks(line: pdf.Line) -> list[str]:

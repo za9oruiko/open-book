@@ -2,7 +2,10 @@
 
 import ctypes
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
+from functools import cache
+from itertools import pairwise
 from pathlib import Path
 
 import pypdfium2
@@ -45,7 +48,7 @@ def pieces(page: pypdfium2.PdfPage) -> list[Piece]:
     Asking for the text inside a box would be shorter. But an "f" that leans into the next box is then read
     twice, and a quote is no longer word for word.
 
-    A letter counts with the room its font gives it. Its drawing is smaller, and "7.1" would become "7.1 ".
+    A letter is as wide as its font says. Its drawing is narrower, and "5.1.4" would be read as "5.1 .4".
     """
     text = page.get_textpage()
     found: list[tuple[list[float], list[str], str, float]] = []
@@ -171,3 +174,19 @@ def flow(parts: list[str]) -> str:
 def _is_one_word(left: str, right: str) -> bool:
     """A split word goes on as it began: "Schiffs|führer", "FLÜS|SIG"."""
     return left[-1:].islower() and right[:1].islower() or left[-1:].isupper() and right[:2].isupper()
+
+
+@cache
+def hyphens(path: Path) -> Callable[[str], str]:
+    """Gives names in capitals the hyphen back that they lost at the end of a line: "IONENBATTERIEN".
+
+    It looks the same there as the hyphen of a split word. But in the middle of a line the document writes
+    "IONEN-BATTERIEN" and never the other form.
+    """
+    pages = (page.get_textpage().get_text_range() for page in pypdfium2.PdfDocument(path))
+    words = {word for page in pages for word in re.findall(r"[A-ZÄÖÜ]+(?:-[A-ZÄÖÜ]+)*", page)}
+    alone = {part for word in words for part in word.split("-")}
+    pairs = {left + right: f"{left}-{right}" for word in words for left, right in pairwise(word.split("-"))}
+    lost = sorted(pairs.keys() - alone, key=len, reverse=True)
+    pattern = re.compile(rf"(?<![A-ZÄÖÜ])(?:{'|'.join(lost)})(?![A-ZÄÖÜ])")
+    return lambda text: pattern.sub(lambda match: pairs[match[0]], text)

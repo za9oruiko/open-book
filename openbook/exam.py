@@ -2,6 +2,7 @@
 
 import random
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -84,10 +85,11 @@ def parse(path: Path) -> list[Question]:
                 blocks.append([])
         if keep and not (FURNITURE.match(line.text) and line.x < 170 or line.text in ("Richtige", "Antwort")):
             blocks[-1].append(line)
-    return [_question(block) for block in blocks]
+    mend = pdf.hyphens(path)
+    return [_question(block, mend) for block in blocks]
 
 
-def _question(block: list[pdf.Line]) -> Question:
+def _question(block: list[pdf.Line], mend: Callable[[str], str]) -> Question:
     head = HEAD.match(block[0].text)
     if not head:
         raise ValueError(f"page {block[0].page}: cannot read the heading {block[0].text!r}")
@@ -105,8 +107,8 @@ def _question(block: list[pdf.Line]) -> Question:
         raise ValueError(f"{head[1]}: found the options {list(options)}")
     return Question(
         id=head[1],
-        text=pdf.flow(text),
-        options={letter: pdf.flow(parts) for letter, parts in options.items()},
+        text=mend(pdf.flow(text)),
+        options={letter: mend(pdf.flow(parts)) for letter, parts in options.items()},
         right=head[3],
         source=head[2].strip(),
         page=block[0].page,
