@@ -99,7 +99,9 @@ def table(runs: dict[str, list[dict]], questions: list[Question]) -> str:
     for model in models:
         cells = [share(runs.get(f"{model}-{way}", []), is_right).short for way in sit.WAYS]
         first.append(f"| {model} | {' | '.join(cells)} |")
-        rows = runs.get(f"{model}-search", [])
+        rows = runs.get(f"{model}-search")
+        if not rows:
+            continue
         proven = [row for row in rows if row["proven"]]
         named = [row for row in proven if by_id[row["id"]].rules]
         cells = [

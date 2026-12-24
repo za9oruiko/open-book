@@ -2,7 +2,7 @@
 
 An assistant for the ADN, the rules for carrying dangerous goods on the Danube, the Rhine and other inland waterways. Every answer names its paragraph and quotes it word for word.
 
-How good is it? Whoever commands a vessel with dangerous goods [has to pass an official exam](https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=840), and [may keep the rule book open](https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=920) while doing it. So the assistant sits the same exam.
+How good is it? Whoever commands a vessel with dangerous goods [has to pass an official exam](https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=840), and [may keep the rule book open](https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=920) while doing it. The question catalogue is public and gives the right answers, so the assistant sits the same exam.
 
 RESULTS
 
@@ -19,9 +19,9 @@ flowchart LR
     C -->|no, twice| P[A person decides]
 ```
 
-**The rules are cut where the law cuts them.** Each numbered paragraph is one passage, each definition and each special provision too. With the same room for text, the search finds the right paragraph for 83% of the exam questions. The usual way, pieces of 1,000 characters, finds it for 79%. And only a passage that is a paragraph can be cited as one.
+**The rules are cut where the law cuts them.** Each numbered paragraph is one passage, each definition and each special provision too. With the same room for text, the search finds the right paragraph for 84% of the exam questions. The usual way, pieces of 1,000 characters, finds it for 80% at best. And only a passage that is a paragraph can be cited as one.
 
-**Nothing gets lost on the way in.** Tests on the official PDFs prove that every letter is read exactly once and that every line ends up in a paragraph or a title. A "≤" stays a "≤", although the file stores it as a code without a meaning.
+**Nothing gets lost on the way in.** Tests on the official PDFs prove that every letter is read exactly once and that every line ends up in a paragraph or a title. The file stores "≤" as a code without a meaning, and it still arrives as "≤". 10⁶ does not turn into 106. A footnote moves from the foot of the page to the paragraph it belongs to.
 
 **Table rows are looked up, not searched.** Two tables with 3,624 rows hold the numbers for each substance. The assistant takes the rows of the UN number in the question (101 exam questions name one) and hands them to the model in words, not as a grid. The heading of each column names the paragraph that explains it, so that paragraph comes along too.
 
@@ -56,8 +56,8 @@ The search is measured on the 428 questions for which the catalogue names a narr
 
 | Same room for text, 10,000 characters | By words | By meaning | Both |
 | --- | ---: | ---: | ---: |
-| Cut by paragraph | 79% | 78% | **83%** |
-| Cut every 1,000 characters, 200 overlap | 78% | 68% | 79% |
+| Cut by paragraph | 78% | 78% | **84%** |
+| Cut every 1,000 characters, 200 overlap | 80% | 66% | 79% |
 
 The model gets 16 passages. For 398 of the 428 questions (93%) the right paragraph is among them.
 
@@ -65,9 +65,9 @@ Search by words is BM25 in plain SQL. Search by meaning uses multilingual-e5-sma
 
 ## Limits
 
-- **Not legal advice.** A person with the certificate makes the decision, and the page says so.
+- **Not legal advice.** A dangerous goods safety adviser makes the final decision, and the page says so.
 - **A right letter is not a right reason.** The exam is multiple choice. That is why the table also shows how many answers came with a checked quote.
-- **It reads text only.** 28 questions show a danger label or a sign, and the assistant does not see it.
+- **It reads text only.** 28 questions show a danger label or a sign, and the assistant does not see it. Drawings and charts in the rules arrive as loose words. One "≥", on page 64, is printed as an underlined ">" and is read as ">".
 - **German only.** Rules, questions and search are in German.
 - **The 2025 edition.** The database can hold several editions side by side, but only this one has been tested.
 - **The rules are not in this repository.** The PDFs belong to the CCNR and are downloaded from its site with checked hashes.

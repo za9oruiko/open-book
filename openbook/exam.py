@@ -76,7 +76,7 @@ def parse(path: Path) -> list[Question]:
     blocks: list[list[pdf.Line]] = []
     keep = False
     for line in pdf.read(path):
-        if line.bottom < FOOTER:
+        if line.bottom < FOOTER or not re.search(r"\w", line.text):
             continue
         if ID.match(line.text):
             keep = not WITHDRAWN.search(line.text)

@@ -36,6 +36,7 @@ def test_page_numbers_and_headings_are_not_part_of_a_question(questions):
     for q in questions:
         for text in (q.text, *q.options.values()):
             assert not re.search(rf"\s({q.page}|{q.page + 1})$|Prüfungsziel \d|Nummer Quelle", text), q.id
+            assert not re.search(r"^,|\s,|,,", text), q.id  # a comma in its own piece of the PDF
 
 
 @pytest.mark.parametrize("vessel", exam.MATRIX)
@@ -80,8 +81,18 @@ def test_long_lists_are_cited_by_their_entries(regulations):
     assert {"302", "584", "638"} <= set(provisions) and "585" not in provisions  # 585 is deleted
 
 
+def test_a_footnote_stands_under_the_paragraph_that_has_its_mark(regulations):
+    """Printed, it stands at the foot of the page, below other paragraphs."""
+
+    def owner(words: str) -> set[tuple[str, str]]:
+        return {(rule.number, rule.entry) for rule in regulations if words in rule.text}
+
+    assert owner("Für UN 1845 Kohlendioxid, fest (Trockeneis) siehe Abschnitt 5.5.3") == {("2.2.9.1.14", "")}
+    assert owner("Siehe insbesondere Teil C der Richtlinie 2001/18/EG") == {("3.3.1", "637")}
+
+
 def test_rules_are_read_in_order_and_with_text(regulations):
-    assert len(regulations) == 3322
+    assert len(regulations) == 3320
     assert all(rule.text and rule.page for rule in regulations)
     assert max(len(rule.text) for rule in regulations) < 2100
     assert len({rule.number for rule in regulations}) > 2000
@@ -109,4 +120,5 @@ def test_known_rows_of_the_substance_table(substances):
         "1 L",
         "1",
     )
+    assert rows["C", "1055"].cells["15"] == "T2 1) 12)"  # class T2 and two footnotes, not "T21"
     assert Counter(s.table for s in substances[0]) == {"A": 2946, "C": 678}

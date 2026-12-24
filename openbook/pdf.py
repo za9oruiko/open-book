@@ -26,6 +26,7 @@ class Piece:
     y1: float
     text: str
     font: str
+    size: float  # in points
 
 
 @dataclass(frozen=True)
@@ -45,7 +46,7 @@ def pieces(page: pypdfium2.PdfPage) -> list[Piece]:
     twice, and a quote is no longer word for word.
     """
     text = page.get_textpage()
-    found: list[tuple[list[float], list[str], str]] = []
+    found: list[tuple[list[float], list[str], str, float]] = []
     before = None
     for i in range(text.count_chars()):
         letter = chr(raw.FPDFText_GetUnicode(text, i))
@@ -58,12 +59,12 @@ def pieces(page: pypdfium2.PdfPage) -> list[Piece]:
             continue
         owner = ctypes.cast(raw.FPDFText_GetTextObject(text, i), ctypes.c_void_p).value
         if owner != before:
-            found.append(([x0, y0, x1, y1], [], _font(text, i)))
+            found.append(([x0, y0, x1, y1], [], _font(text, i), raw.FPDFText_GetFontSize(text, i)))
             before = owner
-        box, letters, _ = found[-1]
+        box, letters, *_ = found[-1]
         box[:] = min(box[0], x0), min(box[1], y0), max(box[2], x1), max(box[3], y1)
         letters.append(letter.translate(SIGNS))
-    return [Piece(*box, "".join(letters), font) for box, letters, font in found]
+    return [Piece(*box, "".join(letters), font, size) for box, letters, font, size in found]
 
 
 def _font(text: pypdfium2.PdfTextPage, i: int) -> str:
@@ -78,17 +79,24 @@ def join(parts: list[Piece]) -> str:
     for before, piece in zip([None, *parts], parts, strict=False):
         if before and piece.x0 - before.x1 > 2.2 and not out.endswith(" "):
             out += " "
+        elif before and out[-1:].isdigit() and _is_raised(piece, before):
+            out += "^" if re.search(r"\b10$", out) else " "  # 10^-3, but "Absatz 7.1.2.19.1 1)"
         out += piece.text
     return " ".join(out.split(" ")).strip(" ")
 
 
+def _is_raised(piece: Piece, before: Piece) -> bool:
+    return piece.size < 0.9 * before.size and piece.y0 > before.y0 + 1.5
+
+
 def lines(page: pypdfium2.PdfPage, number: int) -> list[Line]:
     rows: list[list[Piece]] = []
-    for piece in sorted(pieces(page), key=lambda p: (-(p.y0 + p.y1), p.x0)):
+    for piece in sorted(pieces(page), key=lambda p: (-sum(_span(p)), p.x0)):
+        top, bottom = _span(piece)
         for row in reversed(rows[-3:]):
-            top, bottom = max(p.y1 for p in row), min(p.y0 for p in row)
-            shared = min(top, piece.y1) - max(bottom, piece.y0)
-            if shared > 0.5 * min(top - bottom, piece.y1 - piece.y0):
+            tops, bottoms = zip(*map(_span, row), strict=True)
+            shared = min(max(tops), top) - max(min(bottoms), bottom)
+            if shared > 0.5 * min(max(tops) - min(bottoms), top - bottom):
                 row.append(piece)
                 break
         else:
@@ -100,6 +108,15 @@ def lines(page: pypdfium2.PdfPage, number: int) -> list[Line]:
             Line(number, row[0].x0, max(p.y1 for p in row), min(p.y0 for p in row), join(row), tuple(row))
         )
     return out
+
+
+def _span(piece: Piece) -> tuple[float, float]:
+    """Top and bottom. Commas and quotation marks count as high as letters, or they would leave their line."""
+    if re.fullmatch(r"[,;„‚ ]+", piece.text):
+        return piece.y0 + 6, piece.y0
+    if re.fullmatch(r"[“”‘’ ]+", piece.text):
+        return piece.y1, piece.y1 - 6
+    return piece.y1, piece.y0
 
 
 def read(path: Path, first: int = 1, last: int | None = None) -> list[Line]:

@@ -16,6 +16,7 @@ PROVISION = re.compile(r"^(\d{2,3})\s+(\S.*)$")
 EMPTY = re.compile(r"\((?:bleibt offen|gestrichen)\)$|(?:^|\s)[–-]$")  # numbers that are reserved or deleted
 TERM_FONT = "BoldItalic"  # the regulations print every defined term this way
 LETTER = re.compile(r"^[A-Z]$")  # the alphabet between the definitions
+MARK = re.compile(r"(?:\d{1,2}|\*)\)")  # of a footnote
 
 DEFINITIONS = "1.2.1"
 PROVISIONS = "3.3.1"
@@ -46,7 +47,7 @@ def _blocks(lines: list[pdf.Line], number: str = "") -> list[list[pdf.Line]]:
     for line in lines:
         before = out[-1][-1] if out else None
         full = before and sum(len(other.text) for other in out[-1]) > LONGEST - 200
-        close = before and before.page == line.page and before.top - line.top < 16
+        close = before and before.page == line.page and abs(before.top - line.top) < 16
         if close and not full and not (number == PROVISIONS and _provision(line)):
             out[-1].append(line)
         else:
@@ -77,6 +78,7 @@ def parse(path: Path, skip: set[int]) -> list[Rule]:
         part, lines = _body(document[n - 1], n)
         if not part:
             continue
+        lines, notes = _footnotes(lines)
         for line in lines:
             heading = CHAPTER.match(line.text)
             if heading:
@@ -98,6 +100,8 @@ def parse(path: Path, skip: set[int]) -> list[Rule]:
                 chapters[chapter].append(line)
             elif found and not (found[-1][0] == DEFINITIONS and LETTER.match(line.text)):
                 found[-1][1].append(line)
+        for mark, note in notes:
+            _attach(note, mark, found)
     titles = {}
     for number, lines in chapters.items():
         heading, *notes = [lines] if len(number) == 1 else _blocks(lines)
@@ -105,6 +109,38 @@ def parse(path: Path, skip: set[int]) -> list[Rule]:
         if notes:  # what a chapter says before its first paragraph is cited by the number of the chapter
             found.append((number, [line for block in notes for line in block]))
     return _rules(sorted(found, key=lambda rule: _key(rule[0])), titles)
+
+
+def _marks(line: pdf.Line) -> list[str]:
+    """The footnote marks in a line, small and with a bracket: "3)" or "*)"."""
+    return MARK.findall("".join(piece.text if piece.size < 7 else " " for piece in line.pieces))
+
+
+def _footnotes(lines: list[pdf.Line]) -> tuple[list[pdf.Line], list[tuple[str, list[pdf.Line]]]]:
+    """Takes the footnotes from the foot of a page. The first one repeats a mark from the text above."""
+    body: list[pdf.Line] = []
+    notes: list[tuple[str, list[pdf.Line]]] = []
+    seen: set[str] = set()
+    for line in lines:
+        marks = _marks(line)
+        if marks and line.text.startswith(marks[0]) and (notes or marks[0] in seen):
+            notes.append((marks[0], []))
+        (notes[-1][1] if notes else body).append(line)
+        seen.update(marks)
+    return body, notes
+
+
+def _attach(note: list[pdf.Line], mark: str, found: list[tuple[str, list[pdf.Line]]]) -> None:
+    """Puts a footnote behind the paragraph or entry that has its mark."""
+    page = note[0].page
+    for number, lines in reversed(found):
+        for i, line in enumerate(lines):
+            if line.page == page and mark in _marks(line):
+                later = range(i + 1, len(lines))
+                end = next((k for k in later if _entry(number, [lines[k]])), len(lines))
+                lines[end:end] = note
+                return
+    found[-1][1].extend(note)
 
 
 def _path(number: str, titles: dict[str, str]) -> str:

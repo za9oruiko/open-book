@@ -51,6 +51,12 @@ def test_the_table_counts_what_the_answers_say():
     )
 
 
+def test_the_table_also_works_before_the_search_was_tried():
+    first, _, *models = score.table({"small-memory": [answered(q) for q in POOL]}, POOL).splitlines()
+    assert "From memory" in first
+    assert models[0] == f"| small | {len(POOL)} of {len(POOL)} (100%) |  |  |"
+
+
 @pytest.mark.parametrize(
     ("named", "official"),
     [(["7.1.2"], True), (["7.1.2.1"], True), (["7.1"], False), (["7.1.20"], False), ([], False)],
