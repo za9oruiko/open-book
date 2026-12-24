@@ -26,7 +26,7 @@ Two models sat the same two papers, one for dry cargo and one for tank vessels, 
 - **The last column skips the search.** The model gets the paragraph that the catalogue names, which is possible for 46 of the questions. On these 46 Claude Haiku gets 45 right this way, 44 with the search and 34 from memory.
 - **59 questions are a small sample.** The true share with the search lies between 88% and 99% for Claude Haiku and between 73% and 92% for the small model (95% interval). The other 632 questions of the catalogue have not been asked yet.
 
-[The paper for dry cargo](https://13i4notbih-rgb.github.io/open-book/) can be read question by question, with the answers of Claude Haiku, the wrong one included.
+[The paper for dry cargo](https://za9oruiko.github.io/open-book/) can be read question by question, with the answers of Claude Haiku, the wrong one included.
 
 ## How it works
 
