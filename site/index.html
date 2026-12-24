@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>open-book · The captain's exam, rules open</title>
+  <meta name="description" content="An assistant for the ADN, the rules for dangerous goods on inland waterways. It sits the official exam to show how good it is.">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="demo.css">
+  <script type="module" src="demo.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <span class="brand"><span class="plate" aria-hidden="true">UN</span>open-book</span>
+      <a href="https://github.com/13i4notbih-rgb/open-book">Source on GitHub</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <h1>The captain's exam, rules open</h1>
+    <p class="lead">Whoever commands a vessel with dangerous goods on the Danube or the Rhine must pass an official
+      exam, and may use the rule book while doing it. The assistant sat the same exam. Below is one paper with every
+      answer and the paragraph it relies on, wrong ones included.</p>
+    <noscript>This page needs JavaScript to show the answers.</noscript>
+    <div id="score" class="score"></div>
+    <div class="filters" role="group" aria-label="Show">
+      <button type="button" data-show="all" aria-pressed="true">All</button>
+      <button type="button" data-show="wrong" aria-pressed="false">Wrong</button>
+      <button type="button" data-show="unproven" aria-pressed="false">Without proof</button>
+    </div>
+    <ol id="paper" class="paper"></ol>
+    <p id="about" class="note"></p>
+  </main>
+</body>
+</html>

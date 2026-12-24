@@ -1,0 +1,74 @@
+name: Checks
+'on':
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  UV: uv==0.14.0
+jobs:
+  code:
+    name: Secrets, lint and tests without the official files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: No credentials in the files or the history
+        run: docker run --rm -v "$PWD:/repo:ro" "$GITLEAKS" git /repo --redact --no-banner
+        env:
+          GITLEAKS: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+      - run: pipx run "$UV" sync --frozen
+      - run: .venv/bin/ruff check . && .venv/bin/ruff format --check .
+      - run: .venv/bin/playwright install --with-deps chromium
+      - run: .venv/bin/python -m pytest -q
+
+  official:
+    name: The real rules and the real exam
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      db:
+        image: pgvector/pgvector:pg16@sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30
+        env: {POSTGRES_PASSWORD: openbook}
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-retries 30
+    env:
+      DATABASE_URL: postgresql://postgres:openbook@127.0.0.1/postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: data
+          key: sources-${{ hashFiles('openbook/sources.py') }}
+      - run: pipx run "$UV" sync --frozen
+      - name: Download with checked hashes, read, load
+        run: .venv/bin/python -m openbook load
+      - run: .venv/bin/python -m pytest -q tests/test_official.py tests/test_details.py tests/test_embed.py
+      - name: The published numbers follow from the published answers
+        run: .venv/bin/python -m openbook score --check
+
+  container:
+    name: Compose from a clean machine, without a key
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker compose up --build --wait --quiet-pull
+      - name: It asks back when the packing group is missing
+        run: |
+          ask() { curl -sf http://127.0.0.1:8000/ask -H 'content-type: application/json' -d "{\"question\": \"$1\"}"; }
+          ask 'Welche begrenzte Menge gilt für UN 1170?' | grep '"needs_detail"' | grep '"II":"1 L"'
+          ask 'Was bedeutet Haltezeit?' | grep '"no_model"' | grep '1.2.1 Haltezeit'
+      - run: docker compose down -v

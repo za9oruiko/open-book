@@ -1,0 +1,112 @@
+"""The two official PDFs, read and compared with what they say about themselves."""
+
+import random
+import re
+from collections import Counter
+
+import pypdfium2
+import pytest
+
+from openbook import exam, pdf, rules, sources
+
+# Lines that say nothing on their own: "Kapitel 1.2" and numbers that are reserved or deleted.
+EMPTY = re.compile(r"^(Teil \d|Kapitel \d\.\d+)$|\((bleibt offen|gestrichen)\)$|^[\d. ]+[–-]$")
+
+
+def test_every_letter_is_read_exactly_once(questions, substances):
+    """All pages of the catalogue and every tenth page of the rules."""
+    for source, step in ((sources.EXAM, 1), (sources.RULES, 10)):
+        document = pypdfium2.PdfDocument(source.path)
+        for number in range(0, len(document), step):
+            page = document[number]
+            letters = page.get_textpage().get_text_range().replace("\ufffe", pdf.HYPHEN).translate(pdf.SIGNS)
+            read = "".join("".join(piece.text.split()) for piece in pdf.pieces(page))
+            assert Counter(read) == Counter("".join(letters.split())), (source.file, number + 1)
+
+
+def test_every_valid_question_is_read(questions):
+    assert len(questions) == 691
+    assert Counter(q.part for q in questions) == {"general": 319, "dry cargo": 173, "tank vessel": 199}
+    for q in questions:
+        assert list(q.options) == list("ABCD"), q.id
+        assert all(q.options.values()) and len(q.text) > 10, q.id
+
+
+def test_page_numbers_and_headings_are_not_part_of_a_question(questions):
+    for q in questions:
+        for text in (q.text, *q.options.values()):
+            assert not re.search(rf"\s({q.page}|{q.page + 1})$|Prüfungsziel \d|Nummer Quelle", text), q.id
+
+
+@pytest.mark.parametrize("vessel", exam.MATRIX)
+def test_a_paper_has_thirty_different_questions(questions, vessel):
+    paper = exam.paper(questions, vessel, random.Random(1))
+    assert len({q.id for q in paper}) == 30
+    assert {q.part for q in paper} == {"general", vessel}
+
+
+def test_no_sign_without_a_meaning_is_left(questions, regulations, substances):
+    """The regulations print "≤" in a font with codes of its own."""
+    everything = f"{questions} {regulations} {substances[0]}"
+    assert "Flammpunkt ≤ 60 °C" in everything
+    assert not re.search("[\ue000-\uf8ff]", everything)
+
+
+def test_no_line_of_the_rules_is_lost(regulations, substances):
+    """Every line is in a paragraph or a title, apart from one heading over deleted paragraphs."""
+
+    def letters(text: str) -> str:
+        return re.sub(r"[\W_]+", "", text)
+
+    whole = letters(" ".join(f"{rule.path} {rule.title} {rule.text}" for rule in regulations))
+    document = pypdfium2.PdfDocument(sources.RULES.path)
+    lost = []
+    for number in range(regulations[0].page, regulations[-1].page + 1):
+        page = document[number - 1]
+        for line in pdf.lines(page, number) if number not in substances[1] else ():
+            text = re.sub(r"^\d\.[\d.]+(\s|$)", "", line.text)
+            inside = line.bottom > 50 and line.top < page.get_size()[1] - 55  # without header and footer
+            if inside and not EMPTY.search(line.text) and letters(text) not in whole:
+                lost.append(line.text)
+    assert [text.split()[0] for text in lost] == ["1.6.9"]
+
+
+def test_long_lists_are_cited_by_their_entries(regulations):
+    terms = {rule.entry for rule in regulations if rule.number == rules.DEFINITIONS}
+    assert {"Entlader", "Schüttgut-Container", "UN-Nummer", "Geschützter Bereich"} <= terms
+    assert not {"Außerdem", "Typ G", "Zone 1"} & terms  # these words also stand before a colon
+    provisions = {rule.entry: rule.text for rule in regulations if rule.number == rules.PROVISIONS}
+    assert all(text.startswith(entry) for entry, text in provisions.items() if entry in {"302", "584", "638"})
+    assert {"302", "584", "638"} <= set(provisions) and "585" not in provisions  # 585 is deleted
+
+
+def test_rules_are_read_in_order_and_with_text(regulations):
+    assert len(regulations) == 3322
+    assert all(rule.text and rule.page for rule in regulations)
+    assert max(len(rule.text) for rule in regulations) < 2100
+    assert len({rule.number for rule in regulations}) > 2000
+
+
+def test_every_paragraph_the_exam_names_exists(questions, regulations, substances):
+    """The catalogue names 3.2.3.4 as a source four times. The 2025 rules have no such paragraph."""
+    known = {rule.number for rule in regulations} | {"3.2.1", "3.2.3.2"}
+    missing = {
+        number
+        for q in questions
+        for number in q.rules
+        if not any(k == number or k.startswith(number + ".") for k in known)
+    }
+    assert missing == {"3.2.3.4"}
+
+
+def test_known_rows_of_the_substance_table(substances):
+    rows = {(s.table, s.un): s for s in reversed(substances[0])}
+    petrol = rows["A", "1203"]
+    assert petrol.name.startswith("BENZIN")
+    assert (petrol.cells["3a"], petrol.cells["4"], petrol.cells["7a"], petrol.cells["12"]) == (
+        "3",
+        "II",
+        "1 L",
+        "1",
+    )
+    assert Counter(s.table for s in substances[0]) == {"A": 2946, "C": 678}

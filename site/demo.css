@@ -1,0 +1,25 @@
+.score { display: flex; flex-wrap: wrap; gap: 16px; margin: 28px 0 }
+.score div { flex: 1 1 200px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--card) }
+.score span { color: var(--soft); font-size: 0.9375rem }
+.score b { display: block; font-size: 2rem; line-height: 1.2; font-weight: 650 }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px }
+.filters [aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--page) }
+.paper { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none }
+.paper details { border: 1px solid var(--line); border-radius: 10px; background: var(--card) }
+.paper summary { display: grid; grid-template-columns: 1.5rem 5rem 1fr; gap: 12px; padding: 12px 18px; cursor: pointer; list-style: none }
+.paper summary::-webkit-details-marker { display: none }
+.paper details[open] summary { font-weight: 600 }
+.number { color: var(--soft); font-variant-numeric: tabular-nums }
+.mark { font-weight: 650 }
+.mark.good { color: var(--good) }
+.mark.bad { color: var(--bad) }
+.inside { padding: 0 18px 18px }
+.options { margin: 0 0 16px; padding: 0; list-style: none }
+.options li { padding: 6px 10px; border-radius: 6px }
+.options .official { background: color-mix(in srgb, var(--good) 12%, transparent) }
+.options .chosen { font-weight: 600 }
+.options small { margin-left: 8px; color: var(--soft); font-weight: 400 }
+@media (max-width: 560px) {
+  .paper summary { grid-template-columns: 1.5rem 1fr; gap: 2px 8px }
+  .paper summary span:last-child { grid-column: 1 / -1 }
+}

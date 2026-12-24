@@ -1,0 +1,38 @@
+[project]
+name = "open-book"
+version = "0.1.0"
+description = "An assistant that answers questions about the dangerous goods rules and sits the official exam to prove it"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = [
+    "fastapi==0.168.4",
+    "httpx==0.29.0",
+    "jsonschema==4.26.0",
+    "numpy==2.5.5",
+    "onnxruntime==1.32.0",
+    "pgvector==0.5.1",
+    "psycopg[binary,pool]==3.3.11",
+    "pypdfium2==5.16.0",
+    "tokenizers==1.0.0",
+    "uvicorn==0.58.0",
+]
+
+[dependency-groups]
+dev = ["pixeltable-pgserver==0.7.2", "playwright==1.66.1", "pytest==9.2.0", "ruff==0.17.8"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "PIE", "S"]
+ignore = ["S101", "S105", "S106", "S608"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,49 @@
+# docker compose up --build, then open http://127.0.0.1:8000
+# Search and questions back work without a key. For answers, copy .env.example to .env and add yours.
+name: open-book
+
+x-app: &app
+  build: .
+  environment: &environment
+    DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-openbook}@db/postgres
+  volumes: [data:/app/data]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+
+services:
+  db:
+    image: pgvector/pgvector:pg16@sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-openbook}
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck:
+      test: pg_isready -U postgres -h 127.0.0.1
+      interval: 2s
+      retries: 30
+
+  # Downloads the official files and fills the database once. Later starts find it filled.
+  load:
+    <<: *app
+    command: python -m openbook load
+    depends_on:
+      db: {condition: service_healthy}
+
+  app:
+    <<: *app
+    environment:
+      <<: *environment
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      MODEL: ${MODEL:-}
+      MODEL_URL: ${MODEL_URL:-https://openrouter.ai/api/v1}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      load: {condition: service_completed_successfully}
+    healthcheck:
+      test: python -c "import httpx; httpx.get('http://127.0.0.1:8000/health').raise_for_status()"
+      interval: 5s
+      retries: 12
+
+volumes:
+  db:
+  data:

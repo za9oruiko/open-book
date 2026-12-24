@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>open-book · Ask the ADN</title>
+  <link rel="icon" href="/static/icon.svg">
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <span class="brand"><span class="plate" aria-hidden="true">UN</span>open-book</span>
+      <a href="https://github.com/13i4notbih-rgb/open-book">Source on GitHub</a>
+    </div>
+  </header>
+  <main class="wrap narrow">
+    <h1>Ask the ADN</h1>
+    <p class="lead">Rules for dangerous goods on inland waterways, 2025 edition. Every answer names its paragraph
+      and quotes it. Ask in German, the language of the rules used here.</p>
+    <form id="form">
+      <label for="question">Question</label>
+      <textarea id="question" rows="3" minlength="5" maxlength="1000" required></textarea>
+      <div class="row">
+        <button type="submit">Ask</button>
+        <span id="wait" role="status"></span>
+      </div>
+    </form>
+    <div class="examples" aria-label="Examples">
+      <button type="button">Darf an Deck geraucht werden, wenn gefährliche Güter an Bord sind?</button>
+      <button type="button">Welche begrenzte Menge gilt für UN 1170?</button>
+      <button type="button">Was bedeutet Haltezeit?</button>
+    </div>
+    <section id="answer" class="card" aria-live="polite" hidden></section>
+    <p class="note">This is not legal advice. A dangerous goods safety adviser makes the final decision.</p>
+  </main>
+</body>
+</html>
