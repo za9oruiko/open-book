@@ -82,11 +82,12 @@ def named(text: str, passages: list[Passage]) -> str:
     """The model knows the passages by number, the reader by name: "Passage 2" becomes "Passage 7.1.2"."""
 
     def names(found: re.Match) -> str:
-        first, last = int(found[1]), int(found[2] or found[1])
-        return ", ".join(p.label for p in passages[max(first - 1, 0) : last]) or found[0]
+        first, last = (int(n) for n in (re.findall(r"\d+", found[0]) * 2)[:2])
+        return ", ".join(p.label for p in passages[first - 1 : last]) or found[0]
 
-    one = r"\[?\b(\d+)\b\]?(?:(?:-|–| bis )\[?(\d+)\b\]?)?(?![.,]\d)"
-    listed = rf"\b[Pp]assage {one}|\b[Pp]assagen {one}(?:(?:, | und | oder ){one}(?!{OF}))*"
+    number = r"(?:\[\d+\]|\d+\b)(?![.,]\d)"
+    one = rf"{number}(?:(?:\s?[–-]\s?| bis ){number}(?!{OF}))?"
+    listed = rf"\b[Pp]assagen? {one}(?:(?:, | und | oder ){one}(?!{OF}))*"
     return re.sub(listed, lambda found: re.sub(one, names, found[0]), text)
 
 

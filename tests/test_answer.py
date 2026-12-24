@@ -29,7 +29,7 @@ def changed(passage: int = 1, quote: str = "Rauchen an Bord ist verboten") -> di
     [
         ("Das Rauchen an Bord ist verboten", True),
         ("das  Rauchen an Bord\nist verboten,außer", True),  # case and spaces do not matter
-        ("„... Rauchen an Bord ist verboten, …“", True),  # nor does what stands around the quote
+        ("„... Rauchen an Bord ist verboten, …“\n", True),  # nor does what stands around the quote
         ("Das Rauchen ... außer im Steuerhaus", False),  # the part left out may turn the meaning around
         ("Das Rauchen an Bord ist erlaubt", False),
         ("auchen an Bord ist verboten", False),  # begins inside a word
@@ -45,13 +45,13 @@ def test_a_quote_is_word_for_word(quote, real):
 @pytest.mark.parametrize(
     ("text", "cut"),
     [
-        ("Rauchen und/oder offenes Licht verboten.", ["Rauchen und", "oder offenes Licht verboten"]),
+        ("Rauchen, Feuer und/oder Licht sind verboten.", ["Rauchen, Feuer und", "oder Licht sind verboten"]),
         (
             "Ab einer Masse von 1,5 t gilt Absatz 7.1.4.1.",
             ["Ab einer Masse von 1", "5 t gilt Absatz 7.1.4.1"],
         ),
         ("Es gilt der Absatz 7.1.4.1.", ["Es gilt der Absatz 7.1.4"]),
-        ("Für mehr als 3 000 kg gilt das nicht.", ["Für mehr als 3", "000 kg gilt das nicht"]),
+        ("Für mehr als 23 000 kg gilt das nicht.", ["Für mehr als 23", "000 kg gilt das nicht"]),
         ("Bei -10 °C oder kälter ist es verboten.", ["10 °C oder kälter ist es verboten"]),
         ("Höchstens 10^3 Pa sind erlaubt.", ["Höchstens nur 10", "3 Pa sind erlaubt"]),
         ("Nicht-elektrische Maschinen sind erlaubt.", ["elektrische Maschinen sind erlaubt"]),
@@ -64,13 +64,9 @@ def test_a_quote_is_not_cut_out_of_a_number_or_a_compound(text, cut):
 
 
 def test_two_numbers_side_by_side_are_not_one():
-    table = "Stoffe der Klasse 6.1 3000\n6.2 ansteckungsgefährliche Stoffe 0 7.2"
-    for line in [
-        "Stoffe der Klasse 6.1 3000",
-        "Stoffe der Klasse 6.1",
-        "6.2 ansteckungsgefährliche Stoffe 0",
-    ]:
-        assert check.find(line, table) == line
+    lines = ["Stoffe der Klasse 6.1 3000", "100 Liter der Klasse 8 2 kg je Verpackung"]
+    for quote in [*lines, "Stoffe der Klasse 6.1", "100 Liter der Klasse 8", "2 kg je Verpackung"]:
+        assert check.find(quote, "\n".join(lines)) == quote
 
 
 def test_a_quote_may_use_other_dashes_and_raised_digits():
@@ -102,10 +98,13 @@ def test_the_quote_that_is_shown_comes_from_the_rules(model):
     [
         ("Passage 2 Absatz 1 verbietet es.", "Passage 7.1.2 Absatz 1 verbietet es."),
         ("Das zeigen die Passagen [3], 1 und 2.", "Das zeigen die Passagen 7.1.3, 7.1.1 und 7.1.2."),
-        ("Die Passagen 1-3 reichen.", "Die Passagen 7.1.1, 7.1.2, 7.1.3 reichen."),
-        ("Passage 7.1.2 gilt, Passage 9 nicht.", "Passage 7.1.2 gilt, Passage 9 nicht."),
+        ("Passage 1 und [3] Absatz 2", "Passage 7.1.1 und 7.1.3 Absatz 2"),
+        ("Die Passagen 1 – 3 reichen.", "Die Passagen 7.1.1, 7.1.2, 7.1.3 reichen."),
+        ("Passage 7.1.2 gilt, Passage 12 nicht.", "Passage 7.1.2 gilt, Passage 12 nicht."),
+        ("Nach Passage 1 und 2.500 kg", "Nach Passage 7.1.1 und 2.500 kg"),
         ("Nach Passage 1 und 2 Stunden", "Nach Passage 7.1.1 und 2 Stunden"),
-        ("Nach den Passagen 1, 3 und 2 m Abstand", "Nach den Passagen 7.1.1, 7.1.3 und 2 m Abstand"),
+        ("Nach Passage 1, 3 und 12,5 m Abstand", "Nach Passage 7.1.1, 7.1.3 und 12,5 m Abstand"),
+        ("Passage 0 gibt es nicht.", "Passage 0 gibt es nicht."),
     ],
 )
 def test_the_reader_sees_paragraphs_and_not_passage_numbers(model, said, seen):

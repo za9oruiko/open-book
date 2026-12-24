@@ -20,8 +20,8 @@ def _listed(word: str, *items: str) -> re.Pattern[str]:
 
     "UN 1263 und 2000 Liter" is a list of one.
     """
-    and_more = r"\s*(?:[,/&+-]|und|oder|sowie|bis)\s*(?:für\s+)?"
-    lists = "|".join(rf"{item}\b(?:{and_more}{item}\b(?![.,]\d|{OF}))*" for item in items)
+    and_more = r"\s*(?:[,/&+–-]|und|oder|sowie|bis)\s*(?:für\s+)?"
+    lists = "|".join(rf"{item}\b(?:{and_more}{item}\b(?!(?<=\d)(?:[.,]\d|{OF})))*" for item in items)
     return re.compile(rf"\b(?:{word})[\s:.-]*({lists})", re.I)
 
 
@@ -93,7 +93,7 @@ def packing_groups(question: str) -> set[str]:
     found = set()
     for listed in GROUP.findall(question):
         groups = [int(g) if g.isdigit() else len(g) for g in re.findall(r"(?i)\b(?:I+|\d)\b", listed)]
-        through = re.search(r"(?i)bis|-", listed)
+        through = re.search(r"(?i)bis|[–-]", listed)
         found.update(range(min(groups), max(groups) + 1) if through else groups)
     return {"I" * group for group in found}
 

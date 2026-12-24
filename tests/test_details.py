@@ -104,8 +104,9 @@ def test_only_rows_that_fit_the_question_are_shown(group):
     [
         ("UN 9001, VG II oder III", {"II", "III"}),
         ("Verpackungsgruppen I bis III", {"I", "II", "III"}),
+        ("VG I – II Fässer", {"I", "II"}),
         ("VG 2/3", {"II", "III"}),
-        ("VG III, 1 Fass", {"III"}),  # one of the groups, and an amount
+        ("VG III, 1 oder mehr Fässer", {"III"}),  # one group, and an amount
         ("VG 3, 1.000 Liter oder 2 Fässer", {"III"}),
     ],
 )
@@ -123,7 +124,7 @@ def test_two_packing_groups_leave_the_question_open():
         ("Wie viele Kegel braucht UN 9001 und 9002?", {"9001", "9002"}),
         ("UN9001/9003, un-nr. 9002", {"9001", "9002", "9003"}),
         ("Sind UN 9001 Testöl und für UN 9003 Kegel nötig?", {"9001", "9003"}),
-        ("Gilt das für UN 9001 und für 9002?", {"9001", "9002"}),
+        ("Gilt das für UN 9001 und für 9002 Kegel?", {"9001", "9002"}),
         ("UN 9001 und 9002 kg Sand im Jahr 9003", {"9001"}),
         ("UN 9001, 9002 Liter oder 9003 Fässer", {"9001"}),
     ],
