@@ -70,19 +70,22 @@ def read(path: Path) -> list[dict]:
         rows = list(csv.DictReader(file))
     for row in rows:
         row["proven"] = row["proven"] == "1"
-        row["rules"] = [name for name in row["rules"].split("; ") if name]
+        row["rules"] = [name for name in row["rules"].split(" | ") if name]
         row["dollars"], row["seconds"] = float(row["dollars"]), float(row["seconds"])
     return rows
 
 
 def papers(questions: list[Question], rows: list[dict]) -> str:
-    """Passed papers: of 10,000 drawn ones for each vessel, or of the two sample papers in a trial."""
+    """Passed papers: of 10,000 drawn ones for each vessel, or of the sample papers that are complete."""
     right = {row["id"] for row in rows if is_right(row)}
     if len(rows) == len(questions):
         return " / ".join(f"{papers_passed(questions, right, vessel):.0%}" for vessel in exam.MATRIX)
-    drawn = exam.sample_papers(questions).values()
+    asked = {row["id"] for row in rows}
+    drawn = [
+        paper for paper in exam.sample_papers(questions).values() if asked.issuperset(q.id for q in paper)
+    ]
     passed = sum(sum(q.id in right for q in paper) >= exam.PASS_MARK for paper in drawn)
-    return f"{passed} of {len(drawn)}"
+    return f"{passed} of {len(drawn)}" if drawn else ""
 
 
 def table(runs: dict[str, list[dict]], questions: list[Question]) -> str:

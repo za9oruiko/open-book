@@ -4,27 +4,31 @@ import re
 from contextlib import asynccontextmanager
 from dataclasses import asdict
 from importlib.resources import files
+from typing import Annotated
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, BeforeValidator, Field
 
-from openbook import sources, store
+from openbook import assistant, sources, store
 from openbook.assistant import Assistant
-from openbook.embed import Embedder
 from openbook.model import Model, ModelError
 
 WEB = files("openbook") / "web"
 POLICY = "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 
 
+def one_line(text: object) -> object:
+    return re.sub(r"[\s\0]+", " ", text).strip() if isinstance(text, str) else text
+
+
 class Question(BaseModel):
-    question: str = Field(min_length=5, max_length=1000)
+    question: Annotated[str, BeforeValidator(one_line), Field(min_length=5, max_length=1000)]
 
 
 def start() -> tuple[Assistant, Model | None]:
-    return Assistant(store.connect(), Embedder(), sources.EDITION), Model.from_env()
+    return assistant.start(), Model.from_env()
 
 
 @asynccontextmanager
@@ -61,8 +65,6 @@ def health(request: Request) -> dict:
     state = request.app.state
     with state.assistant.db.connection() as db:
         passages = store.size(db, state.assistant.edition)
-    if not passages:
-        raise HTTPException(503, "The rules are not loaded yet.")
     return {
         "edition": state.assistant.edition,
         "passages": passages,
@@ -73,7 +75,7 @@ def health(request: Request) -> dict:
 @app.post("/ask")
 def ask(asked: Question, request: Request) -> dict:
     state = request.app.state
-    reply = state.assistant.ask(state.model, re.sub(r"\s+", " ", asked.question).strip())
+    reply = state.assistant.ask(state.model, asked.question)
     return {
         "status": reply.status,
         "text": reply.text,

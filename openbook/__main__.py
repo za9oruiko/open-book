@@ -7,9 +7,9 @@ from pathlib import Path
 
 import psycopg
 
-from openbook import demo, exam, measure, rules, score, sit, sources, store, tables
-from openbook.assistant import Assistant
+from openbook import assistant, demo, exam, measure, rules, score, sit, sources, store, tables
 from openbook.embed import Embedder
+from openbook.exam import Question
 from openbook.model import Model, ModelError
 
 NO_MODEL = "No language model is set up, see .env.example."
@@ -17,14 +17,10 @@ RUNS = Path("runs")  # full answers with quotes, stays on this machine
 RESULTS = Path("results")  # letters and rule numbers, in the repository
 
 
-def assistant() -> Assistant:
-    pool = store.connect()
-    with pool.connection() as db:
-        loaded = store.size(db, sources.EDITION)
-    if not loaded:
-        pool.close()
-        sys.exit("The rules are not loaded yet. Run: python -m openbook load")
-    return Assistant(pool, Embedder(), sources.EDITION)
+def catalogue() -> list[Question]:
+    if not sources.EXAM.path.exists():
+        sys.exit("The question catalogue is not here yet. Run: python -m openbook load")
+    return exam.parse(sources.EXAM.path)
 
 
 def load(_: argparse.Namespace) -> None:
@@ -48,7 +44,7 @@ def load(_: argparse.Namespace) -> None:
 
 def ask(given: argparse.Namespace) -> None:
     """Answers one question."""
-    reply = assistant().ask(Model.from_env(), given.question)
+    reply = assistant.start().ask(Model.from_env(), given.question)
     if reply.status == "no_model":
         print(f"{NO_MODEL} These are the closest paragraphs.")
     else:
@@ -64,21 +60,20 @@ def ask(given: argparse.Namespace) -> None:
 def take(given: argparse.Namespace) -> None:
     """Sits the official exam."""
     model = Model.from_env() or sys.exit(NO_MODEL)
-    questions = exam.parse(sources.EXAM.path)
+    questions = catalogue()
     name = f"{model.name.split('/')[-1]}-{given.way}"
+    log = RUNS / f"{name}.jsonl"
     if given.papers:
         papers = exam.sample_papers(questions).values()
         questions = [q for q in questions if any(q in paper for paper in papers)]
-    rows = sit.sit(
-        assistant(), model, questions, given.way, RUNS / f"{name}.jsonl", given.workers, given.limit
-    )
-    sit.publish(rows, RESULTS / f"{name}.csv")
+    rows = sit.sit(assistant.start(), model, questions, given.way, log, given.workers, given.limit)
+    sit.publish(sit.read_log(log), RESULTS / f"{name}.csv")
     print(f"{name}: {score.share(rows, score.is_right)}, ${sum(row['dollars'] for row in rows):.2f}")
 
 
 def show(given: argparse.Namespace) -> None:
     """Prints what the published results are worth."""
-    questions = exam.parse(sources.EXAM.path)
+    questions = catalogue()
     runs = {path.stem: score.read(path) for path in sorted(RESULTS.glob("*.csv"))}
     table = score.table(runs, questions)
     print(table)
@@ -89,14 +84,14 @@ def show(given: argparse.Namespace) -> None:
 def paper(given: argparse.Namespace) -> None:
     """Writes one paper with its answers for the static demo."""
     rows = sit.read_log(RUNS / f"{given.run_name}.jsonl")
-    demo.write(demo.paper(exam.parse(sources.EXAM.path), rows, given.model))
+    demo.write(demo.paper(catalogue(), rows, given.model))
 
 
 def compare(_: argparse.Namespace) -> None:
     """Measures the search on the paragraphs the exam authors name."""
+    questions, ready = catalogue(), assistant.start()
     _, pages = tables.read(sources.RULES.path)
-    passages = rules.parse(sources.RULES.path, pages)
-    for name, found in measure.compare(assistant(), exam.parse(sources.EXAM.path), passages):
+    for name, found in measure.compare(ready, questions, rules.parse(sources.RULES.path, pages)):
         print(f"{name}: {found}", flush=True)
 
 
@@ -135,6 +130,8 @@ def main() -> None:
         given.run(given)
     except (ModelError, psycopg.OperationalError) as error:
         sys.exit(str(error))
+    except KeyboardInterrupt:
+        sys.exit("Stopped.")
 
 
 if __name__ == "__main__":

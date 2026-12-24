@@ -14,6 +14,8 @@ def paper(questions: list[Question], rows: list[dict], model: str) -> dict:
     """The dry cargo paper of `exam.sample_papers` with everything the page shows."""
     by_id = {row["id"]: row for row in rows}
     drawn = sorted(exam.sample_papers(questions)["dry cargo"], key=lambda q: q.id)
+    if not all(question.id in by_id for question in drawn):
+        raise SystemExit("This run has not answered the whole dry cargo paper yet.")
     answers = []
     for question in drawn:
         row = by_id[question.id]

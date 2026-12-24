@@ -52,6 +52,13 @@ def test_a_refused_key_stops_the_exam(loaded, model, tmp_path):
         sit.sit(loaded, model(401), THREE, "memory", tmp_path / "log.jsonl", workers=1, limit=1)
 
 
+def test_answers_that_are_paid_for_are_kept_when_another_one_fails(loaded, model, tmp_path):
+    log = tmp_path / "log.jsonl"
+    with pytest.raises(ModelError):
+        sit.sit(loaded, model(ANSWER, 401, ANSWER), THREE, "memory", log, workers=3, limit=1)
+    assert len(sit.read_log(log)) == 2
+
+
 def test_the_three_ways_differ_only_in_what_the_model_sees(loaded, model, tmp_path):
     asked = {}
     for way in sit.WAYS:

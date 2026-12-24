@@ -1,7 +1,7 @@
 """When does the assistant ask back? The table decides, so every case can be checked."""
 
 import pytest
-from conftest import ROWS
+from conftest import ROWS, row
 
 from openbook import details
 
@@ -12,12 +12,14 @@ def of(un: str) -> list:
 
 def test_asks_for_the_packing_group_when_it_decides():
     gap = details.missing("Welche begrenzte Menge gilt für UN 9001?", of("9001"))
-    assert (gap.detail, gap.values) == ("Verpackungsgruppe", {"II": "1 L", "III": "5 L"})
+    assert gap.detail == "die Verpackungsgruppe"
+    assert gap.choices == {"Verpackungsgruppe II": ["1 L"], "Verpackungsgruppe III": ["5 L"]}
 
 
 def test_asks_for_the_name_when_there_is_no_packing_group():
     gap = details.missing("Welche begrenzte Menge gilt für UN 9002?", of("9002"))
-    assert (gap.detail, gap.values) == ("Benennung", {"PRÜFGAS, rein": "0", "PRÜFGAS, verdünnt": "120 ml"})
+    assert gap.detail == "die Benennung"
+    assert gap.choices == {"PRÜFGAS, rein": ["0"], "PRÜFGAS, verdünnt": ["120 ml"]}
 
 
 @pytest.mark.parametrize(
@@ -45,17 +47,57 @@ WORDS = {
 }
 
 
+def settle(question: str, rows: list, asked: frozenset = frozenset()) -> None:
+    """Takes every choice in turn and asks again, until nothing is missing."""
+    gap = details.missing(question, rows)
+    if not gap:
+        return
+    assert gap.detail not in asked, question
+    for choice, values in gap.choices.items():
+        again = f"{question} {choice}"
+        assert {row.cells[gap.column] for row in details.fitting(again, rows)} == set(values), again
+        settle(again, rows, asked | {gap.detail})
+
+
 def test_every_substance_and_every_column(substances):
-    """All of table A: it asks in exactly the cases where the rows of one UN number disagree."""
+    """All of table A: it asks in exactly the cases where the rows of one UN number disagree, and
+    whatever a person answers, it does not ask for the same thing twice."""
     by_un: dict[str, list] = {}
     for found in substances[0]:
         if found.table == "A":
             by_un.setdefault(found.un, []).append(found)
-    asked = disagree = 0
+    asked, silent = 0, []
     for un, rows in by_un.items():
         for column, words in WORDS.items():
-            gap = details.missing(f"{words} UN {un}?", rows)
-            differs = len({r.cells[column] for r in rows}) > 1
-            assert bool(gap) is differs, (un, column)
-            asked, disagree = asked + bool(gap), disagree + differs
-    assert (len(by_un), asked) == (2354, 926)
+            question = f"{words} UN {un}?"
+            gap = details.missing(question, rows)
+            disagree = len({r.cells[column] for r in rows}) > 1
+            if disagree and not gap:
+                silent.append((un, column))
+            assert disagree or not gap, question
+            asked += bool(gap)
+            settle(question, rows)
+    assert (len(by_un), asked) == (2354, 925)
+    # Nine gas cartridges with the same name and nine codes: only the code tells them apart.
+    assert silent == [("2037", "3b")]
+
+
+def test_a_long_entry_does_not_crowd_out_the_others():
+    long = [row("9010", f"LANG {n}", "I", str(n)) for n in range(20)]
+    found = details.as_passages("UN 9010 und UN 9003", [*long, *of("9003")])
+    assert [passage.entry for passage in found[:3]] == [
+        "UN 9010, Zeile 1 von 20",
+        "UN 9003",
+        "UN 9010, Zeile 2 von 20",
+    ]
+    assert len(found) == 8
+
+
+def test_only_rows_that_fit_the_question_are_shown():
+    [found] = details.as_passages("UN 9001, VG III", of("9001"))
+    assert found.entry == "UN 9001, Zeile 2 von 2" and "5 L" in found.body
+
+
+def test_the_name_of_a_substance_does_not_say_what_is_asked():
+    asked = "Zu welcher Klasse gehört UN 3481, LITHIUM-IONEN-BATTERIEN IN AUSRÜSTUNGEN?"
+    assert details.column_asked(asked) == "3a"

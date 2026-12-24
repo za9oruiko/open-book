@@ -1,17 +1,15 @@
 """Collects what a person would look up for a question, and answers from it."""
 
-import re
 from dataclasses import dataclass, field
 
 from psycopg_pool import ConnectionPool
 
-from openbook import answer, details, search
+from openbook import answer, details, search, sources, store
 from openbook.answer import Proof
 from openbook.embed import Embedder
 from openbook.model import Model, Usage
 from openbook.search import Passage
 
-RULE = re.compile(r"(?<![\d.])\d\.\d+(?:\.\d+)*(?![\d.]*\d)")
 ENOUGH = 16  # passages handed to the model
 
 
@@ -36,9 +34,9 @@ class Assistant:
         text = f"{question}\n{options}".strip()
         vector = self.embedder.queries([text])[0]
         with self.db.connection() as db:
-            rows = details.substances(db, self.edition, text)[:8]
-            found = [details.as_passage(row, i) for i, row in enumerate(rows)]
-            ids = search.under(db, self.edition, RULE.findall(text)[:8], 1)
+            rows = details.substances(db, self.edition, text)
+            found = details.as_passages(text, rows)
+            ids = search.under(db, self.edition, search.RULE.findall(text)[:8], 1)
             ids += search.under(db, self.edition, details.related(question, rows), 3)
             ids += search.fused(
                 search.by_words(db, self.edition, text), search.by_meaning(db, self.edition, vector)
@@ -49,7 +47,8 @@ class Assistant:
         with self.db.connection() as db:
             gap = details.missing(question, details.substances(db, self.edition, question))
         if gap:
-            return Reply("needs_detail", text=gap.question, choices=gap.values)
+            choices = {detail: " oder ".join(values) for detail, values in gap.choices.items()}
+            return Reply("needs_detail", text=gap.question, choices=choices)
         passages = self.look_up(question)
         near = [Proof(p.label, p.page, p.body) for p in passages[:5]]
         if model is None:
@@ -60,3 +59,14 @@ class Assistant:
             return Reply("no_proof", rules=near, usage=usage)
         fields = result.fields
         return Reply("answered", fields["answer"], fields["reason"], result.proofs, usage=usage)
+
+
+def start() -> Assistant:
+    """The assistant on the loaded rules, or a word on what is missing."""
+    pool = store.connect()
+    with pool.connection() as db:
+        loaded = store.size(db, sources.EDITION)
+    if not loaded:
+        pool.close()
+        raise SystemExit("The rules are not loaded yet. Run: python -m openbook load")
+    return Assistant(pool, Embedder(), sources.EDITION)

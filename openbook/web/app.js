@@ -13,16 +13,21 @@ const HEADINGS = {
   no_model: "No language model is set up, so here is what the search found",
 };
 
-function show(reply) {
+function show(asked, reply) {
   card.replaceChildren(element("h2", HEADINGS[reply.status]));
   if (reply.text) card.append(element("p", reply.text, "big"));
   if (reply.reason) card.append(element("p", reply.reason));
   const choices = Object.entries(reply.choices);
   if (choices.length) {
-    const list = element("dl", "", "choices");
+    const list = element("div", "", "choices");
     for (const [detail, value] of choices) {
-      const choice = element("div");
-      choice.append(element("dt", detail), element("dd", value || "no entry"));
+      const choice = element("button");
+      choice.type = "button";
+      choice.append(element("strong", detail), element("span", value || "no entry"));
+      choice.addEventListener("click", () => {
+        field.value = `${asked} ${detail}`;
+        form.requestSubmit();
+      });
       list.append(choice);
     }
     card.append(list);
@@ -37,6 +42,7 @@ function show(reply) {
 }
 
 async function ask() {
+  const asked = field.value.trim();
   button.disabled = true;
   card.hidden = true;
   wait.textContent = "Reading the rules …";
@@ -44,11 +50,11 @@ async function ask() {
     const reply = await fetch("/ask", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question: field.value }),
+      body: JSON.stringify({ question: asked }),
     });
     const body = await reply.json();
     if (!reply.ok) throw new Error(typeof body.detail === "string" ? body.detail : `HTTP ${reply.status}`);
-    show(body);
+    show(asked, body);
     wait.textContent = "";
   } catch (error) {
     wait.textContent = `No answer: ${error.message}`;

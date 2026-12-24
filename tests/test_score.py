@@ -51,6 +51,10 @@ def test_the_table_counts_what_the_answers_say():
     )
 
 
+def test_a_run_that_was_cut_short_passes_and_fails_no_paper():
+    assert score.papers(POOL, [answered(q, "B") for q in POOL[:40]]) == ""
+
+
 def test_the_table_also_works_before_the_search_was_tried():
     first, _, *models = score.table({"small-memory": [answered(q) for q in POOL]}, POOL).splitlines()
     assert "From memory" in first

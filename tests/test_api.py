@@ -36,7 +36,10 @@ def test_a_missing_detail_is_asked_for_without_any_model_call(client):
     web, prepared = client()
     with web:
         reply = web.post("/ask", json={"question": "Welche begrenzte Menge gilt für UN 9001?"}).json()
-    assert (reply["status"], reply["choices"]) == ("needs_detail", {"II": "1 L", "III": "5 L"})
+    assert (reply["status"], reply["choices"]) == (
+        "needs_detail",
+        {"Verpackungsgruppe II": "1 L", "Verpackungsgruppe III": "5 L"},
+    )
     assert prepared.asked == []
 
 
@@ -68,11 +71,18 @@ def test_a_failing_model_gives_a_clear_error_without_the_key(client):
     assert "HTTP 401" in reply.text and "secret" not in reply.text
 
 
-@pytest.mark.parametrize("question", ["", "UN", "x" * 1001])
+@pytest.mark.parametrize("question", ["", "UN", "x" * 1001, " \n " * 5, None])
 def test_questions_have_a_sensible_length(client, question):
     web, _ = client()
     with web:
         assert web.post("/ask", json={"question": question}).status_code == 422
+
+
+def test_odd_white_space_does_no_harm(client):
+    web, prepared = client(ANSWER)
+    with web:
+        assert web.post("/ask", json={"question": "Darf man\0 an  Bord\nrauchen?"}).status_code == 200
+    assert prepared.asked[0]["messages"][1]["content"].endswith("Question: Darf man an Bord rauchen?")
 
 
 def test_the_page_runs_only_its_own_code(client):

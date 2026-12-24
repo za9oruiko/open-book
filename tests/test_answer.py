@@ -1,9 +1,10 @@
 """The model may claim anything. What counts is checked here."""
 
+import httpx
 import pytest
 
 from openbook import answer, check
-from openbook.model import ModelError, Usage
+from openbook.model import Model, ModelError, Usage
 from openbook.search import Passage
 
 SMOKING = Passage(
@@ -26,15 +27,31 @@ def changed(passage: int = 1, quote: str = "Rauchen an Bord ist verboten") -> di
     [
         ("Das Rauchen an Bord ist verboten", True),
         ("das  Rauchen an Bord\nist verboten", True),  # case and line breaks do not matter
-        ("Das Rauchen ... außer im Steuerhaus", True),  # a part may be skipped
-        ("außer im Steuerhaus ... Das Rauchen", False),  # but not in the wrong order
+        ("„... Rauchen an Bord ist verboten, …“", True),  # nor does what stands around the quote
+        ("Das Rauchen ... außer im Steuerhaus", False),  # the part left out may turn the meaning around
         ("Das Rauchen an Bord ist erlaubt", False),
+        ("auchen an Bord ist verboten", False),  # begins inside a word
+        ("Das Rauchen an Bord ist verb", False),  # ends inside one
         ("verboten", False),  # too short to prove anything
         ("", False),
     ],
 )
 def test_a_quote_is_word_for_word(quote, real):
-    assert check.is_quote(quote, SMOKING.body) is real
+    assert bool(check.find(quote, SMOKING.body)) is real
+
+
+def test_a_quote_does_not_cut_a_number():
+    text = "Ab einer Bruttomasse von 1,5 t gilt Absatz 7.1.4.1."
+    assert check.find("Bruttomasse von 1,5 t gilt Absatz 7.1.4.1", text)
+    assert not check.find("Ab einer Bruttomasse von 1", text)
+    assert not check.find("5 t gilt Absatz 7.1.4.1", text)
+    assert not check.find("1,5 t gilt Absatz 7.1.4", text)
+
+
+def test_the_quote_that_is_shown_comes_from_the_rules(model):
+    typed = changed(quote="DAS RAUCHEN an Bord  ist verboten")
+    result = answer.with_proof(model(typed), "Darf man rauchen?", [SMOKING], Usage(), exam=True)
+    assert [proof.quote for proof in result.proofs] == ["Das Rauchen an Bord ist verboten"]
 
 
 def test_a_correct_answer_needs_one_call(model):
@@ -49,6 +66,8 @@ def test_a_correct_answer_needs_one_call(model):
     [
         (changed(quote="Das Rauchen an Bord ist erlaubt"), "word for word"),
         (changed(passage=2), "no passage 2"),
+        (changed(passage=2.0), "no passage 2"),
+        (GOOD | {"reason": "Das steht in 7.1.9."}, "7.1.9 is not in the passages"),
     ],
 )
 def test_a_wrong_source_is_sent_back_once(model, wrong, complaint):
@@ -58,7 +77,14 @@ def test_a_wrong_source_is_sent_back_once(model, wrong, complaint):
     assert complaint in prepared.asked[1]["messages"][-1]["content"]
 
 
-@pytest.mark.parametrize("wrong", [changed(passage=0), changed(quote="Das Rauchen an Bord ist erlaubt")])
+@pytest.mark.parametrize(
+    "wrong",
+    [
+        changed(passage=0),
+        changed(quote="Das Rauchen an Bord ist erlaubt"),
+        GOOD | {"reason": "Das steht in 7.1.9."},
+    ],
+)
 def test_a_source_that_stays_wrong_is_no_proof(model, wrong):
     result = answer.with_proof(model(wrong, wrong), "Darf man rauchen?", [SMOKING], Usage(), exam=True)
     assert not result.proven
@@ -82,6 +108,13 @@ def test_a_broken_answer_is_asked_for_once_more(model):
     assert usage.dollars == pytest.approx(0.002)  # both calls are paid for
     with pytest.raises(ModelError, match="agreed fields"):
         model("Sorry!", GOOD | {"choice": "E"}).ask([], answer.CHOICE_WITH_PROOF, usage)
+
+
+def test_an_address_without_a_model_behind_it_is_named():
+    page = httpx.MockTransport(lambda _: httpx.Response(200, text="<html>Welcome</html>"))
+    wrong = Model("test/model", url="http://localhost:1/v1", http=httpx.Client(transport=page))
+    with pytest.raises(ModelError, match="localhost:1/v1 does not answer like a language model"):
+        wrong.ask([], answer.CHOICE_ONLY, Usage())
 
 
 def test_errors_do_not_contain_the_key(model):

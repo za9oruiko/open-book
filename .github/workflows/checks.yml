@@ -69,6 +69,6 @@ jobs:
       - name: It asks back when the packing group is missing
         run: |
           ask() { curl -sf http://127.0.0.1:8000/ask -H 'content-type: application/json' -d "{\"question\": \"$1\"}"; }
-          ask 'Welche begrenzte Menge gilt für UN 1170?' | grep '"needs_detail"' | grep '"II":"1 L"'
+          ask 'Welche begrenzte Menge gilt für UN 1170?' | grep '"needs_detail"' | grep '"Verpackungsgruppe II":"1 L"'
           ask 'Was bedeutet Haltezeit?' | grep '"no_model"' | grep '1.2.1 Haltezeit'
       - run: docker compose down -v

@@ -13,7 +13,7 @@ Use only the passages from the rules that come with the question. Do not use wha
 Fields, in this order:
 - "reason": two or three short sentences in the language of the question.
 - "rules": the passages that prove the answer, one to three. "passage" is the number in square brackets.
-  "quote" is the decisive part of that passage, copied word for word, at most 300 characters.
+  "quote" is the decisive part of that passage, copied word for word in one piece, at most 300 characters.
 - "settled": true if the passages settle the question. If they do not, say false and leave "rules" empty.
 """
 
@@ -82,24 +82,25 @@ def with_proof(
 ) -> Result:
     """Asks, checks every quote, and gives the model one chance to correct itself."""
     schema = CHOICE_WITH_PROOF if exam else REPLY_WITH_PROOF
+    shown = f"{show(passages)}\n\nQuestion: {question}"
     messages = [
         {"role": "system", "content": TASK + (CHOOSE if exam else REPLY)},
-        {"role": "user", "content": f"{show(passages)}\n\nQuestion: {question}"},
+        {"role": "user", "content": shown},
     ]
-    fields = model.ask(messages, schema, usage)
-    problems = check.complaints(fields["rules"], passages)
-    if problems:
+    for _ in range(2):
+        fields = model.ask(messages, schema, usage)
+        cited = [(int(rule["passage"]), rule["quote"]) for rule in fields["rules"]]
+        said = f"{fields['reason']} {fields.get('answer', '')}"
+        problems = check.quotes(cited, passages) + check.numbers(said, shown)
+        if not problems:
+            break
         messages += [
             {"role": "assistant", "content": json.dumps(fields, ensure_ascii=False)},
             {"role": "user", "content": "\n".join(problems) + "\nCorrect this and answer again in full."},
         ]
-        fields = model.ask(messages, schema, usage)
-        problems = check.complaints(fields["rules"], passages)
-    named = [(rule["passage"], rule["quote"]) for rule in fields["rules"]]
     proofs = [
-        Proof(passages[n - 1].label, passages[n - 1].page, quote)
-        for n, quote in named
-        if 1 <= n <= len(passages)
+        Proof(source.label, source.page, check.find(quote, source.body) or quote)
+        for source, quote in ((passages[n - 1], quote) for n, quote in cited if 1 <= n <= len(passages))
     ]
     return Result(fields, proofs, fields["settled"] and bool(proofs) and not problems)
 

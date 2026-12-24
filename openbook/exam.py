@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from openbook import pdf
+from openbook.search import RULE
 
 HEAD = re.compile(r"^(\d{3} \d{2}\.\d-\d{2})\s*(.*?)\s*\b([ABCD])$")
 ID = re.compile(r"^\d{3} \d{2}\.\d-\d{2}\b")
@@ -17,7 +18,6 @@ FURNITURE = re.compile(
     r"|Nummer Quelle.*|Richtige|Antwort|Prüfungsziel \d.*)$"
 )
 FOOTER = 50  # points from the lower edge, below them stands the page number
-RULE = re.compile(r"(?<![\d.])\d(?:\.\d+)+(?![\d.]*\d)")
 ELSEWHERE = re.compile(r"(?:Artikel|Frage) \d+\.\d+")  # CEVNI, or a question on the checklist
 
 # How many questions each topic gives to a paper: (all vessels, this kind of vessel).

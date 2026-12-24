@@ -1,5 +1,6 @@
 """The commands: what they print, and what they say when something is missing."""
 
+import json
 import sys
 
 import psycopg
@@ -9,7 +10,8 @@ from psycopg.conninfo import make_conninfo
 from test_score import POOL, answered
 
 from openbook import __main__ as program
-from openbook import exam, rules, score, sit, sources, store, tables
+from openbook import assistant, exam, rules, score, sit, sources, store, tables
+from openbook.model import Model
 
 
 @pytest.fixture
@@ -26,7 +28,7 @@ def run(monkeypatch, tmp_path):
 
 
 def test_a_question_without_a_model_shows_the_closest_paragraphs(run, loaded, monkeypatch, capsys):
-    monkeypatch.setattr(program, "assistant", lambda: loaded)
+    monkeypatch.setattr(assistant, "start", lambda: loaded)
     run("ask", "Darf man an Bord rauchen?")
     text = capsys.readouterr().out
     assert "No language model is set up" in text
@@ -34,9 +36,9 @@ def test_a_question_without_a_model_shows_the_closest_paragraphs(run, loaded, mo
 
 
 def test_a_missing_detail_is_listed_with_its_values(run, loaded, monkeypatch, capsys):
-    monkeypatch.setattr(program, "assistant", lambda: loaded)
+    monkeypatch.setattr(assistant, "start", lambda: loaded)
     run("ask", "Welche begrenzte Menge gilt für UN 9001?")
-    assert "II: 1 L\n  III: 5 L" in capsys.readouterr().out
+    assert "Verpackungsgruppe II: 1 L\n  Verpackungsgruppe III: 5 L" in capsys.readouterr().out
 
 
 @pytest.fixture
@@ -77,8 +79,33 @@ def test_every_missing_step_is_named(run, empty, monkeypatch):
         run("ask", "Darf man an Bord rauchen?")
 
 
+@pytest.mark.parametrize("words", [["score"], ["paper", "run", "model"], ["compare"]])
+def test_without_the_official_files_it_says_how_to_get_them(run, monkeypatch, tmp_path, words):
+    monkeypatch.setattr(sources, "DATA", tmp_path / "empty")
+    with pytest.raises(SystemExit, match="openbook load"):
+        run(*words)
+
+
+def test_a_paper_that_is_not_complete_is_not_shown(run, monkeypatch):
+    monkeypatch.setattr(program, "catalogue", lambda: POOL)
+    with pytest.raises(SystemExit, match="not answered the whole"):
+        run("paper", "m-search", "Model")
+
+
+def test_a_trial_does_not_shorten_the_published_result(run, loaded, model, tmp_path, monkeypatch):
+    monkeypatch.setattr(program, "catalogue", lambda: POOL)
+    monkeypatch.setattr(assistant, "start", lambda: loaded)
+    monkeypatch.setattr(Model, "from_env", lambda: model())
+    log = tmp_path / "runs/model-memory.jsonl"
+    log.parent.mkdir()
+    row = {"tokens_in": 1, "tokens_out": 1, "rules": []}
+    log.write_text("".join(json.dumps(answered(q) | row) + "\n" for q in POOL))
+    run("exam", "memory", "--papers")
+    assert len(score.read(tmp_path / "results/model-memory.csv")) == len(POOL)
+
+
 def test_the_readme_must_show_the_published_results(run, tmp_path, monkeypatch):
-    monkeypatch.setattr(exam, "parse", lambda _: POOL)
+    monkeypatch.setattr(program, "catalogue", lambda: POOL)
     trial = [q for paper in exam.sample_papers(POOL).values() for q in paper]
     sit.publish(
         [answered(q) | {"tokens_in": 1, "tokens_out": 1, "rules": []} for q in trial],

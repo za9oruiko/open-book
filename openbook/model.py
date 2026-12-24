@@ -91,7 +91,10 @@ class Model:
                 continue
             if reply.status_code != 200:
                 raise ModelError(f"{self.name}: HTTP {reply.status_code}")
-            data = reply.json()
+            try:
+                data = reply.json()
+            except json.JSONDecodeError:
+                raise ModelError(f"{self.url} does not answer like a language model") from None
             usage.add(data.get("usage") or {})
             choices = data.get("choices") or []
             content = choices[0]["message"].get("content") if choices else ""

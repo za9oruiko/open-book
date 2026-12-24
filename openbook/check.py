@@ -2,36 +2,46 @@
 
 import re
 
-from openbook.search import Passage
+from openbook.search import RULE, Passage
 
-SAME = str.maketrans("„“”‚’–—−º", '"""\'\'---°', "\u00ad")
+SAME = str.maketrans("„“”‚’–—−º\n", '"""\'\'---° ')
+AROUND = " .…\"'"  # what a model likes to put around a quote
 
 
 def plain(text: str) -> str:
-    return " ".join(text.translate(SAME).split()).casefold()
+    """Without what a copy may change. Every character keeps its place."""
+    return text.translate(SAME).lower()
 
 
-def is_quote(quote: str, text: str) -> bool:
-    """Word for word, apart from spaces, quotation marks and dashes. "..." may skip a part."""
-    rest = plain(text)
-    parts = [part.strip() for part in re.split(r"\.\.\.|…|\[\.\.\.\]", plain(quote)) if part.strip()]
-    if sum(map(len, parts)) < 15:
-        return False
-    for part in parts:
-        at = rest.find(part)
-        if at < 0:
-            return False
-        rest = rest[at + len(part) :]
-    return True
+def find(quote: str, text: str) -> str:
+    """The quote as it stands in the text, or nothing if it is not there word for word and in one piece.
+
+    It must not begin or end inside a word or a number, so "zulässig" is no quote from "unzulässig".
+    """
+    words = " ".join(plain(quote).split()).strip(AROUND)
+    if len(words) < 15:  # too short to prove anything
+        return ""
+    found = re.search(rf"(?<!\w)(?<!\d[.,]){re.escape(words)}(?![.,]?\w)", plain(text))
+    return text[slice(*found.span())] if found else ""
 
 
-def complaints(rules: list[dict], offered: list[Passage]) -> list[str]:
+def quotes(cited: list[tuple[int, str]], offered: list[Passage]) -> list[str]:
     """What is wrong with the cited passages, in words the model can act on."""
     out = []
-    for rule in rules:
-        number = rule["passage"]
+    for number, quote in cited:
         if not 1 <= number <= len(offered):
             out.append(f"There is no passage {number}.")
-        elif not is_quote(rule["quote"], offered[number - 1].body):
-            out.append(f"The quote for passage {number} is not in it word for word.")
+        elif not find(quote, offered[number - 1].body):
+            out.append(
+                f"The quote for passage {number} is not in it word for word and in one piece, or too short."
+            )
     return out
+
+
+def numbers(said: str, shown: str) -> list[str]:
+    """Paragraph numbers in the model's own words that it was never shown."""
+    return [
+        f"{number} is not in the passages."
+        for number in dict.fromkeys(RULE.findall(said))
+        if not re.search(rf"(?<![\d.]){re.escape(number)}(?!\d)".replace(r"\.", "[.,]"), shown)
+    ]

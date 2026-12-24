@@ -7,6 +7,7 @@ from collections.abc import Iterable, Iterator
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from dataclasses import asdict
 from pathlib import Path
+from threading import Lock
 
 from openbook import answer, details, search
 from openbook.assistant import Assistant
@@ -35,8 +36,8 @@ def official(assistant: Assistant, question: Question, most: int = 24) -> list[P
     found = []
     with assistant.db.connection() as db:
         if "Tabelle" in question.source:
-            rows = details.substances(db, assistant.edition, as_text(question))
-            found += [details.as_passage(row, i) for i, row in enumerate(rows[:8])]
+            text = as_text(question)
+            found += details.as_passages(text, details.substances(db, assistant.edition, text))
         for number in question.rules:
             ids = search.under(db, assistant.edition, [number], most + 1)
             if len(ids) <= most:
@@ -89,24 +90,35 @@ def sit(
     workers: int,
     limit: float,
 ) -> list[dict]:
-    """Answers what the log does not hold yet. No new question starts once `limit` dollars are spent."""
+    """Answers what the log does not hold yet. No new question starts once `limit` dollars are spent.
+
+    Each worker writes its answer down itself. If one question fails, the others that are already paid for
+    are not lost.
+    """
     done = {row["id"]: row for row in read_log(log)}
     spent = sum(row["dollars"] for row in done.values())
     todo = prepare(assistant, [q for q in questions if q.id not in done], way)
     log.parent.mkdir(parents=True, exist_ok=True)
     running: set[Future] = set()
+    lock = Lock()
+
+    def answered(question: Question, passages: list[Passage]) -> dict:
+        row = one(model, question, way, passages)
+        with lock:
+            file.write(json.dumps(row, ensure_ascii=False) + "\n")
+            file.flush()
+        return row
+
     with log.open("a") as file, ThreadPoolExecutor(workers) as pool:
         while True:
             while len(running) < workers and spent < limit and (item := next(todo, None)):
-                running.add(pool.submit(one, model, item[0], way, item[1]))
+                running.add(pool.submit(answered, *item))
             if not running:
                 return [done[q.id] for q in questions if q.id in done]
             finished, running = wait(running, return_when=FIRST_COMPLETED)
             for row in (future.result() for future in finished):
                 spent += row["dollars"]
                 done[row["id"]] = row
-                file.write(json.dumps(row, ensure_ascii=False) + "\n")
-                file.flush()
 
 
 def read_log(log: Path) -> list[dict]:
@@ -114,11 +126,11 @@ def read_log(log: Path) -> list[dict]:
 
 
 def publish(rows: Iterable[dict], path: Path) -> None:
-    """The result without any text from the rules: letters, rule numbers and cost."""
+    """The result without a sentence from the rules: letters, the names of the rules, cost."""
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="") as file:
         out = csv.DictWriter(file, FIELDS, extrasaction="ignore", lineterminator="\n")
         out.writeheader()
         for row in sorted(rows, key=lambda row: row["id"]):
-            named = "; ".join(rule["rule"] for rule in row["rules"])
+            named = " | ".join(rule["rule"] for rule in row["rules"])
             out.writerow({**row, "proven": int(row["proven"]), "rules": named})

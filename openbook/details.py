@@ -1,20 +1,24 @@
-"""Asks back when the answer depends on something the question does not say.
+"""The table rows for the substances in a question, and what to ask back when they disagree.
 
-Table A often has several rows for one UN number, and the rows can disagree. Whether to ask is decided
-by comparing the rows, not by the model.
+Table A often has several rows for one UN number. Whether to ask is decided by comparing them, not by
+the model.
 """
 
 import re
 from dataclasses import dataclass
+from itertools import zip_longest
 
 import psycopg
 
+from openbook.check import plain
 from openbook.search import Passage
 from openbook.tables import COLUMNS, Substance
 
 UN = re.compile(r"\b(?:UN|Stoffnummer)[\s-]*(?:Nr\.?|Nummer)?\s*(\d{4})\b", re.I)
 MASS = re.compile(r"\d\s*(?:t|kg)\b")
 GROUP = re.compile(r"\b(?:Verpackungsgruppe|VG|PG)\s*(III|II|I)\b", re.I)
+
+CAPITALS = re.compile(r"[A-ZÄÖÜ]{3,}")  # the tables print the names of substances this way
 
 # Words in a question that point to a column of table A. The first match wins.
 ASKED = [
@@ -38,20 +42,25 @@ EXPLAINED = {
 
 SMALL_QUANTITIES = "1.1.3.6"
 
+# What tells the rows of one UN number apart, in the order in which a person is asked for it.
+DETAILS = {
+    "die Verpackungsgruppe": lambda row: row.cells["4"] and f"Verpackungsgruppe {row.cells['4']}",
+    "den Klassifizierungscode": lambda row: row.cells["3b"] and f"Klassifizierungscode {row.cells['3b']}",
+    "die Benennung": lambda row: row.name,
+}
+
 
 @dataclass(frozen=True)
 class Missing:
     un: str
     column: str
-    detail: str  # what to ask for: "Verpackungsgruppe" or "Benennung"
-    values: dict[str, str]  # possible detail -> what the table says for it
+    detail: str  # one of DETAILS
+    choices: dict[str, list[str]]  # "Verpackungsgruppe II" -> what the table says for it
 
     @property
     def question(self) -> str:
         what = COLUMNS["A"][self.column]
-        return (
-            f"UN {self.un} hat mehrere Einträge in Tabelle A. Für „{what}“ kommt es auf die {self.detail} an."
-        )
+        return f"UN {self.un} hat mehrere Einträge in Tabelle A. Für „{what}“ kommt es auf {self.detail} an."
 
 
 def substances(db: psycopg.Connection, edition: str, question: str) -> list[Substance]:
@@ -64,7 +73,22 @@ def substances(db: psycopg.Connection, edition: str, question: str) -> list[Subs
 
 
 def column_asked(question: str) -> str | None:
-    return next((column for pattern, column in ASKED if pattern.search(question)), None)
+    words = CAPITALS.sub("", question)  # "BATTERIEN IN AUSRÜSTUNGEN" does not ask for the equipment
+    return next((column for pattern, column in ASKED if pattern.search(words)), None)
+
+
+def fitting(question: str, rows: list[Substance]) -> list[Substance]:
+    """The rows of one UN number that agree with everything the question says about it."""
+    groups = {group.upper() for group in GROUP.findall(question)}
+    words = set(re.findall(r"[\w.]*\w", question))
+    named = [row.name for row in rows if plain(row.name) in plain(question)]
+    for agrees in (
+        lambda row: row.cells["4"] in groups,
+        lambda row: row.cells["3b"] in words,
+        lambda row: row.name == max(named, key=len, default=""),
+    ):
+        rows = [row for row in rows if agrees(row)] or rows
+    return rows
 
 
 def related(question: str, rows: list[Substance]) -> list[str]:
@@ -77,37 +101,51 @@ def related(question: str, rows: list[Substance]) -> list[str]:
 
 
 def missing(question: str, rows: list[Substance]) -> Missing | None:
-    """The one detail that would decide between rows that disagree, or nothing."""
+    """The detail that decides between rows that disagree, or nothing."""
     column = column_asked(question)
-    numbers = {row.un for row in rows}
-    rows = [row for row in rows if row.table == "A"]
-    if not column or len(numbers) != 1 or not rows:
+    if not column or len({row.un for row in rows}) != 1:
         return None
-    said = GROUP.search(question)
-    if said:
-        rows = [row for row in rows if row.cells["4"] == said[1].upper()] or rows
-    if len({row.cells[column] for row in rows}) == 1:
+    rows = fitting(question, [row for row in rows if row.table == "A"])
+    if len({row.cells[column] for row in rows}) < 2:
         return None
-    by_group: dict[str, set[str]] = {}
+    gaps = []
+    for detail, of in DETAILS.items():
+        choices: dict[str, list[str]] = {}
+        for row in rows:
+            values = choices.setdefault(of(row), [])
+            if row.cells[column] not in values:
+                values.append(row.cells[column])
+        if len(choices) > 1 and all(choices) and COLUMNS["A"][column] not in detail:
+            gaps.append(Missing(rows[0].un, column, detail, choices))
+    # If no detail settles it alone, the next question asks for the second one.
+    settles = (gap for gap in gaps if all(len(values) == 1 for values in gap.choices.values()))
+    return next(settles, gaps[0] if gaps else None)
+
+
+def as_passages(question: str, rows: list[Substance], most: int = 8) -> list[Passage]:
+    """The rows that fit the question, in words, so that the model reads values and never a grid.
+
+    They come from each table and UN number in turn, so that a long entry does not crowd out the others.
+    """
+    entries: dict[tuple[str, str], list[Substance]] = {}
     for row in rows:
-        by_group.setdefault(row.cells["4"], set()).add(row.cells[column])
-    if "" not in by_group and len(by_group) > 1 and all(len(values) == 1 for values in by_group.values()):
-        return Missing(rows[0].un, column, "Verpackungsgruppe", {g: min(v) for g, v in by_group.items()})
-    by_name = {f"{row.name}, {row.cells['4']}".strip(", "): row.cells[column] for row in rows}
-    return Missing(rows[0].un, column, "Benennung", by_name)
+        entries.setdefault((row.table, row.un), []).append(row)
+    found = []
+    for entry in entries.values():
+        fit = {id(row) for row in fitting(question, entry)}
+        found.append([(row, n, len(entry)) for n, row in enumerate(entry, 1) if id(row) in fit])
+    in_turn = [one for turn in zip_longest(*found) for one in turn if one]
+    return [_in_words(row, place, of, -i) for i, (row, place, of) in enumerate(in_turn[:most], 1)]
 
 
-def as_passage(row: Substance, number: int) -> Passage:
-    """A table row in words, so that the model reads values and never a grid."""
+def _in_words(row: Substance, place: int, of: int, number: int) -> Passage:
     cells = [f"{name}: {row.cells[c]}" for c, name in COLUMNS[row.table].items() if row.cells.get(c)]
-    body = f"{row.name}. " + "; ".join(cells) + "."
-    label = {"A": "3.2.1 Tabelle A", "C": "3.2.3.2 Tabelle C"}[row.table]
     return Passage(
-        -1 - number,
-        label,
-        f"UN {row.un}, Zeile {number + 1}",
+        number,
+        {"A": "3.2.1 Tabelle A", "C": "3.2.3.2 Tabelle C"}[row.table],
+        f"UN {row.un}" + (f", Zeile {place} von {of}" if of > 1 else ""),
         "",
         "Verzeichnis der gefährlichen Güter",
-        body,
+        f"{row.name}. {'; '.join(cells)}.",
         row.page,
     )

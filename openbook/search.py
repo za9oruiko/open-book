@@ -1,10 +1,12 @@
 """Finds the paragraphs that answer a question: by words, by meaning, or both."""
 
+import re
 from dataclasses import dataclass
 
 import numpy
 import psycopg
 
+RULE = re.compile(r"(?<![\d.])\d(?:\.\d+)+(?![\d.]*\d)")  # a rule number in running text
 BY_WORDS = """
 with query as (
     select distinct unnest(tsvector_to_array(to_tsvector('german', %(question)s))) as lexeme

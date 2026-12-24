@@ -86,10 +86,8 @@ button:disabled { cursor: default; opacity: 0.5 }
 .row { display: flex; align-items: center; gap: 14px; margin-top: 10px }
 .examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px }
 .examples button { padding: 6px 12px; border-color: var(--line); font-size: 0.9375rem; text-align: left }
-.choices { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 }
-.choices div { padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px }
-.choices dt { font-weight: 600 }
-.choices dd { margin: 0 }
+.choices { display: flex; flex-wrap: wrap; gap: 8px }
+.choices button { display: grid; text-align: left }
 
 .proof { margin: 0 0 16px }
 .proof figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 0.9375rem }
