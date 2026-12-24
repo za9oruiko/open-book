@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 from openbook import check
 from openbook.model import Model, Usage
-from openbook.search import Passage
+from openbook.search import OF, Passage
 
 TASK = """You answer questions about the ADN, the rules for carrying dangerous goods on inland waterways.
 Use only the passages from the rules that come with the question. Do not use what you remember.
@@ -81,13 +81,13 @@ def show(passages: list[Passage]) -> str:
 def named(text: str, passages: list[Passage]) -> str:
     """The model knows the passages by number, the reader by name: "Passage 2" becomes "Passage 7.1.2"."""
 
-    def name(number: re.Match) -> str:
-        n = int(number[1])
-        return passages[n - 1].label if 1 <= n <= len(passages) else number[0]
+    def names(found: re.Match) -> str:
+        first, last = int(found[1]), int(found[2] or found[1])
+        return ", ".join(p.label for p in passages[max(first - 1, 0) : last]) or found[0]
 
-    one = r"\[?(\d+)\]?(?!\.?\d)"
-    listed = rf"\b[Pp]assage[ns]? {one}(?:(?:,| und| oder| bis| and| or| to) {one})*"
-    return re.sub(listed, lambda found: re.sub(one, name, found[0]), text)
+    one = r"\[?\b(\d+)\b\]?(?:(?:-|–| bis )\[?(\d+)\b\]?)?(?![.,]\d)"
+    listed = rf"\b[Pp]assage {one}|\b[Pp]assagen {one}(?:(?:, | und | oder ){one}(?!{OF}))*"
+    return re.sub(listed, lambda found: re.sub(one, names, found[0]), text)
 
 
 def with_proof(

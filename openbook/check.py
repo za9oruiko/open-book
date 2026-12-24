@@ -4,12 +4,12 @@ import re
 
 from openbook.search import RULE, Passage
 
-SAME = str.maketrans("„“”‚’‐‑‒–—−º²³\n", '"""\'\'------°23 ')
-AROUND = " .…\"'()[]"  # what a model likes to put around a quote
+SAME = str.maketrans("„“”‚’‐‑‒–—−º²³", '"""\'\'------°23')
+AROUND = " \n.…\"'()[]"  # what a model likes to put around a quote
 
-# A quote is not cut out of a word, a compound or a number.
-START = r"(?<![\w^-])(?:(?!\d)|(?<!\d[ .,]))"
-END = r"(?![\w^-])(?!(?<=\d)[ .,]\d)"
+# A quote is not cut out of a compound like "und/oder" or a number like 1,5 or 3 000.
+START = r"(?<![\w^/-])(?!(?<=\d[.,])\d|(?<=\d )\d{3}\b)"
+END = r"(?![\w^/-]|(?<=\d)(?:[.,]\d| \d{3}\b))"
 
 
 def plain(text: str) -> str:
@@ -21,7 +21,7 @@ def find(quote: str, text: str) -> str:
     """The quote as it stands in the text, or nothing if it is not there word for word and in one piece.
 
     Only spaces, capitals and the kind of dash or quotation mark may differ. "Zulässig" is no quote from
-    "unzulässig", "elektrisch" none from "nicht-elektrisch", "000 kg" none from "3 000 kg".
+    "unzulässig", "oder" none from "und/oder", "000 kg" none from "3 000 kg".
     """
     words = plain(quote).strip(AROUND)
     if len(words) < 15:  # too short to prove anything

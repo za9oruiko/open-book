@@ -8,6 +8,8 @@ import psycopg
 
 # A rule number in running text: 7.1.4.1, but not the amount 3.000 and not the date 1.1.2025.
 RULE = re.compile(r"(?<![\d.])\d\.\d{1,2}(?:\.\d{1,3})*(?![\d.]*\d)")
+# What follows a number that is an amount and no name: a unit or a noun.
+OF = r"\s*(?:[°%]|(?:k?g|t|m?l|[ckm]?m[²³23]?|bar|k?Pa)\b|(?-i:[A-ZÄÖÜ][a-zäöüß]))"
 
 BY_WORDS = """
 with query as (

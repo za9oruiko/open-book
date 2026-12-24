@@ -45,6 +45,7 @@ def test_a_quote_is_word_for_word(quote, real):
 @pytest.mark.parametrize(
     ("text", "cut"),
     [
+        ("Rauchen und/oder offenes Licht verboten.", ["Rauchen und", "oder offenes Licht verboten"]),
         (
             "Ab einer Masse von 1,5 t gilt Absatz 7.1.4.1.",
             ["Ab einer Masse von 1", "5 t gilt Absatz 7.1.4.1"],
@@ -60,6 +61,16 @@ def test_a_quote_is_word_for_word(quote, real):
 def test_a_quote_is_not_cut_out_of_a_number_or_a_compound(text, cut):
     assert check.find(text, text)
     assert not any(check.find(quote, text) for quote in cut)
+
+
+def test_two_numbers_side_by_side_are_not_one():
+    table = "Stoffe der Klasse 6.1 3000\n6.2 ansteckungsgefährliche Stoffe 0 7.2"
+    for line in [
+        "Stoffe der Klasse 6.1 3000",
+        "Stoffe der Klasse 6.1",
+        "6.2 ansteckungsgefährliche Stoffe 0",
+    ]:
+        assert check.find(line, table) == line
 
 
 def test_a_quote_may_use_other_dashes_and_raised_digits():
@@ -86,10 +97,19 @@ def test_the_quote_that_is_shown_comes_from_the_rules(model):
     assert [proof.quote for proof in result.proofs] == ["Das Rauchen an Bord ist verboten"]
 
 
-def test_the_reader_sees_paragraphs_and_not_passage_numbers(model):
-    said = "Das zeigen die Passagen [2], 1 und 3. Passage 2 oder Passage 7.1.2 gilt."
-    seen = "Das zeigen die Passagen 7.1.3, 7.1.2 und 3. Passage 7.1.3 oder Passage 7.1.2 gilt."
-    passages = [SMOKING, replace(SMOKING, number="7.1.3")]
+@pytest.mark.parametrize(
+    ("said", "seen"),
+    [
+        ("Passage 2 Absatz 1 verbietet es.", "Passage 7.1.2 Absatz 1 verbietet es."),
+        ("Das zeigen die Passagen [3], 1 und 2.", "Das zeigen die Passagen 7.1.3, 7.1.1 und 7.1.2."),
+        ("Die Passagen 1-3 reichen.", "Die Passagen 7.1.1, 7.1.2, 7.1.3 reichen."),
+        ("Passage 7.1.2 gilt, Passage 9 nicht.", "Passage 7.1.2 gilt, Passage 9 nicht."),
+        ("Nach Passage 1 und 2 Stunden", "Nach Passage 7.1.1 und 2 Stunden"),
+        ("Nach den Passagen 1, 3 und 2 m Abstand", "Nach den Passagen 7.1.1, 7.1.3 und 2 m Abstand"),
+    ],
+)
+def test_the_reader_sees_paragraphs_and_not_passage_numbers(model, said, seen):
+    passages = [replace(SMOKING, number=number) for number in ("7.1.1", "7.1.2", "7.1.3")]
     result = answer.with_proof(model(GOOD | {"reason": said}), "Rauchen?", passages, Usage(), exam=True)
     assert result.fields["reason"] == seen
 

@@ -11,18 +11,22 @@ from itertools import zip_longest
 import psycopg
 
 from openbook.check import plain
-from openbook.search import Passage
+from openbook.search import OF, Passage
 from openbook.tables import COLUMNS, Substance
 
 
-def _listed(word: str, item: str) -> re.Pattern[str]:
-    """A word with one or more items behind it: "UN 1263 und 1203", "Verpackungsgruppe II oder III"."""
-    more = rf"(?:\s*(?:,|/|und|oder|sowie|bis)\s*{item})*"
-    return re.compile(rf"\b(?:{word})[\s:.-]*({item}{more})", re.I)
+def _listed(word: str, *items: str) -> re.Pattern[str]:
+    """A word with one or more items of the same kind: "UN 1263 und 1203", "Verpackungsgruppe II oder III".
+
+    "UN 1263 und 2000 Liter" is a list of one.
+    """
+    and_more = r"\s*(?:[,/&+-]|und|oder|sowie|bis)\s*(?:für\s+)?"
+    lists = "|".join(rf"{item}\b(?:{and_more}{item}\b(?![.,]\d|{OF}))*" for item in items)
+    return re.compile(rf"\b(?:{word})[\s:.-]*({lists})", re.I)
 
 
-UN = _listed(r"UN(?:[\s-]*(?:Nr|Nummern?))?|Stoffnummern?", r"\d{4}\b(?!\s*(?:kg|t|l|Liter)\b)")
-GROUP = _listed(r"Verpackungsgruppen?|VG|PG", r"(?:I{1,3}|[1-3])\b")
+UN = _listed(r"UN(?:[\s-]*(?:Nr|Nummern?))?|Stoffnummern?", r"\d{4}")
+GROUP = _listed(r"Verpackungsgruppen?|VG|PG", "I{1,3}", "[1-3]")
 MASS = re.compile(r"\d\s*(?:t|kg)\b")
 CAPITALS = re.compile(r"[A-ZÄÖÜ]{3,}")  # the tables print the names of substances this way
 
@@ -84,10 +88,19 @@ def column_asked(question: str) -> str | None:
     return next((column for pattern, column in ASKED if pattern.search(words)), None)
 
 
+def packing_groups(question: str) -> set[str]:
+    """Those the question names: "VG 2" and "Verpackungsgruppen I bis III" too."""
+    found = set()
+    for listed in GROUP.findall(question):
+        groups = [int(g) if g.isdigit() else len(g) for g in re.findall(r"(?i)\b(?:I+|\d)\b", listed)]
+        through = re.search(r"(?i)bis|-", listed)
+        found.update(range(min(groups), max(groups) + 1) if through else groups)
+    return {"I" * group for group in found}
+
+
 def fitting(question: str, rows: list[Substance]) -> list[Substance]:
     """The rows of one UN number that agree with everything the question says about it."""
-    said = re.findall(r"\w+", " ".join(GROUP.findall(question)).upper())
-    groups = {"I" * int(group) if group.isdigit() else group for group in said}
+    groups = packing_groups(question)
     words = set(re.findall(r"[\w.]*\w", question))
     named = [row.name for row in rows if plain(row.name) in plain(question)]
     for agrees in (

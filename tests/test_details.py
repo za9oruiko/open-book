@@ -99,6 +99,20 @@ def test_only_rows_that_fit_the_question_are_shown(group):
     assert found.entry == "UN 9001, Zeile 2 von 2" and "5 L" in found.body
 
 
+@pytest.mark.parametrize(
+    ("question", "groups"),
+    [
+        ("UN 9001, VG II oder III", {"II", "III"}),
+        ("Verpackungsgruppen I bis III", {"I", "II", "III"}),
+        ("VG 2/3", {"II", "III"}),
+        ("VG III, 1 Fass", {"III"}),  # one of the groups, and an amount
+        ("VG 3, 1.000 Liter oder 2 Fässer", {"III"}),
+    ],
+)
+def test_the_packing_groups_in_a_question(question, groups):
+    assert details.packing_groups(question) == groups
+
+
 def test_two_packing_groups_leave_the_question_open():
     assert details.missing("Welche begrenzte Menge gilt für UN 9001, VG II oder III?", of("9001"))
 
@@ -108,7 +122,10 @@ def test_two_packing_groups_leave_the_question_open():
     [
         ("Wie viele Kegel braucht UN 9001 und 9002?", {"9001", "9002"}),
         ("UN9001/9003, un-nr. 9002", {"9001", "9002", "9003"}),
+        ("Sind UN 9001 Testöl und für UN 9003 Kegel nötig?", {"9001", "9003"}),
+        ("Gilt das für UN 9001 und für 9002?", {"9001", "9002"}),
         ("UN 9001 und 9002 kg Sand im Jahr 9003", {"9001"}),
+        ("UN 9001, 9002 Liter oder 9003 Fässer", {"9001"}),
     ],
 )
 def test_every_un_number_in_a_question_is_found(db, question, numbers):
