@@ -11,20 +11,22 @@ How good is it? Whoever commands a vessel with dangerous goods [has to pass an o
 
 | Right answers | From memory | With the search | With the official paragraph |
 | --- | ---: | ---: | ---: |
+| claude-haiku-5.5 | 46 of 59 (78%) | 57 of 59 (97%) | 45 of 46 (98%) |
 | qwen3.5-4b | 37 of 59 (63%) | 50 of 59 (85%) | 42 of 46 (91%) |
 
 | With the search | Papers passed | Answers with proof | Right among these | Proof is the official paragraph | Seconds | Cost |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| claude-haiku-5.5 | 2 of 2 | 46 of 59 (78%) | 46 of 46 (100%) | 43 of 43 (100%) | 2 | $0.07 |
 | qwen3.5-4b | 1 of 2 | 40 of 59 (68%) | 35 of 40 (88%) | 35 of 37 (95%) | 46 | $0.00 |
 
-This is a trial with a small free model on a laptop, Qwen3.5 with 4 billion parameters (`Q4_K_M`, llama.cpp b13678, temperature 0). It sat one paper for dry cargo and one for tank vessels, drawn by the official rule, 59 different questions in all. A paper has 30 questions, and 25 right answers pass it.
+Two models sat the same two papers, one for dry cargo and one for tank vessels, drawn by the official rule, 59 different questions in all. Claude Haiku 5.5 answered through OpenRouter. Qwen3.5 with 4 billion parameters is free and ran on a laptop (`Q4_K_M`, llama.cpp b13678, temperature 0). A paper has 30 questions, and 25 right answers pass it.
 
-- **With the rules open it passes one of the two.** It gets 27 right for dry cargo and 23 for tank vessels. From memory it fails both, with 18 and 20.
-- **In daily use it would say less.** The exam counts every letter. A user only sees an answer whose quotes were found in the rules. That leaves 35 of the 50 right ones, 21 for dry cargo and 14 for tank vessels. The rest goes to a person.
-- **The last column skips the search.** The model gets the paragraph that the catalogue names, which is possible for 46 of the questions. On these 46 it gets 42 right this way, 38 with the search and 25 from memory.
-- **59 questions are a small sample.** The true share with the search lies between 73% and 92% (95% interval).
+- **With the rules open, Claude Haiku passes both papers, with 29 of 30 each.** From memory it fails the one for dry cargo with 22 and just passes the one for tank vessels with 25. The small model passes one paper of two, with 27 and 23, and fails both from memory.
+- **All 46 answers of Claude Haiku that came with proof were right.** In daily use nobody would see the other 13, they go to a person. Seven of these ask for general knowledge that is not in the rules, such as the meaning of ppm. The two wrong answers are among the 13 as well. One is about a picture that the assistant does not see.
+- **The last column skips the search.** The model gets the paragraph that the catalogue names, which is possible for 46 of the questions. On these 46 Claude Haiku gets 45 right this way, 44 with the search and 34 from memory.
+- **59 questions are a small sample.** The true share with the search lies between 88% and 99% for Claude Haiku and between 73% and 92% for the small model (95% interval). The other 632 questions of the catalogue have not been asked yet.
 
-[The paper for dry cargo](https://13i4notbih-rgb.github.io/open-book/) can be read question by question, wrong answers included.
+[The paper for dry cargo](https://13i4notbih-rgb.github.io/open-book/) can be read question by question, with the answers of Claude Haiku, the wrong one included.
 
 ## How it works
 
@@ -88,7 +90,7 @@ Search by words is BM25 in plain SQL. Search by meaning uses multilingual-e5-sma
 ## Limits
 
 - **Not legal advice.** A dangerous goods safety adviser makes the final decision, and the page says so.
-- **A right letter is not a right reason.** The exam is multiple choice. That is why the table also shows how many answers came with a checked quote. The check proves that the quote is real, not that it settles the question. Five of the 40 answers with proof are wrong. And asked for the packing group of ethanol, the small model says II, although the rows it quotes say II and III.
+- **A right letter is not a right reason.** The exam is multiple choice. That is why the table also shows how many answers came with a checked quote. The check proves that the quote is real, not that it settles the question. Of the small model's 40 answers with proof, five are wrong. And asked for the packing group of ethanol, it says II, although the rows it quotes say II and III. Claude Haiku names both.
 - **The exam uses the words of the rules, people do not.** "Darf man an Bord rauchen?" finds the ban on smoking. "Darf an Deck geraucht werden, wenn gefährliche Güter an Bord sind?" misses it, and the page shows the closest paragraphs instead of an answer.
 - **It reads text only.** 29 questions come with a picture, almost always a danger label, and the assistant does not see it. Drawings, charts and small tables inside a paragraph arrive as loose words. One "≥", on page 64, is printed as an underlined ">" and is read as ">".
 - **A name has to be the one the table prints.** "Benzin" brings the rows of UN 1203. "Diesel" brings none, because the table says "Dieselkraftstoff".

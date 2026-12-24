@@ -1,7 +1,7 @@
 {
- "model": "Qwen3.5 4B, on a laptop",
+ "model": "Claude Haiku 5.5",
  "pass": 25,
- "seconds": 44,
+ "seconds": 2,
  "answers": [
   {
    "text": "Wie lange unterliegt ein Schiff den Vorschriften des ADN?",
@@ -13,13 +13,13 @@
    },
    "right": "B",
    "choice": "B",
-   "reason": "Die Vorschriften des ADN gelten auch für leere oder entladene Schiffe, solange bestimmte Bereiche nicht frei von gefährlichen Stoffen sind. Dies wird in Abschnitt 1.1.2.5 explizit geregelt.",
+   "reason": "Die Frage nach der Dauer der Geltung der ADN-Vorschriften wird durch Passage 1.1.2.5 beantwortet: Die Vorschriften gelten auch für leere oder entladene Schiffe, solange Laderäume, Ladetanks oder Behälter nicht frei von gefährlichen Stoffen oder Gasen sind. Option B entspricht dieser Regel.",
    "proven": true,
    "rules": [
     {
      "rule": "1.1.2.5",
      "page": 35,
-     "quote": "Die Vorschriften des ADN gelten auch für die leeren oder entladenen Schiffe, solange die Laderäume, die Ladetanks oder die an Bord zugelassenen Behälter oder Tanks nicht frei von gefährlichen Stoffen oder Gasen sind, sofern in Abschnitt 1.1.3 dieser Verordnung keine Freistellungen vorgesehen sind",
+     "quote": "Die Vorschriften des ADN gelten auch für die leeren oder entladenen Schiffe, solange die Laderäume, die Ladetanks oder die an Bord zugelassenen Behälter oder Tanks nicht frei von gefährlichen Stoffen oder Gasen sind",
      "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=35"
     }
    ]
@@ -34,26 +34,14 @@
    },
    "right": "A",
    "choice": "A",
-   "reason": "Die Vorschriften für Tankschiffe verbieten explizit den Betrieb von Heizgeräten und Heizkesseln mit Kraftstoffen, deren Flammpunkt 55 °C oder darunter beträgt. Diese Einschränkung gilt für alle Tankschiff-Typen, die gefährliche Güter befördern.",
+   "reason": "Die Frage betrifft das Verbot von Motoren und Kraftstoffen auf Schiffen mit gefährlichen Gütern. Passage 7.2.3.31.1 verbietet Motoren mit Kraftstoff mit einem Flammpunkt von 55 °C oder darunter.",
    "proven": true,
    "rules": [
     {
-     "rule": "9.3.1.41.2",
-     "page": 1006,
-     "quote": "Heiz-, Koch- und Kühlgeräte dürfen weder mit flüssigen Kraftstoffen noch mit Flüssiggas noch mit festen Brennstoffen betrieben werden. Wenn Heizgeräte oder Heizkessel im Maschinenraum oder in einem besonders dafür geeigneten Raum aufgestellt sind, dürfen diese jedoch mit flüssigem Kraftstoff mit einem Flammpunkt von mehr als 55 °C betrieben werden",
-     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=1006"
-    },
-    {
-     "rule": "9.3.2.41.2",
-     "page": 1042,
-     "quote": "Heiz-, Koch- und Kühlgeräte dürfen weder mit flüssigen Kraftstoffen, noch mit Flüssiggas noch mit festen Brennstoffen betrieben werden.\nWenn Heizgeräte oder Heizkessel im Maschinenraum oder in einem besonders dafür geeigneten Raum aufgestellt sind, dürfen diese jedoch mit flüssigem Kraftstoff mit einem Flammpunkt von mehr als 55 °C betrieben werden",
-     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=1042"
-    },
-    {
-     "rule": "9.3.3.41.2",
-     "page": 1080,
-     "quote": "Heiz-, Koch- und Kühlgeräte dürfen weder mit flüssigen Kraftstoffen noch mit Flüssiggas noch mit festen Brennstoffen betrieben werden. Wenn Heizgeräte oder Heizkessel im Maschinenraum oder in einem besonders dafür geeigneten Raum aufgestellt sind, dürfen diese jedoch mit flüssigem Kraftstoff mit einem Flammpunkt von mehr als 55 °C betrieben werden",
-     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=1080"
+     "rule": "7.2.3.31.1",
+     "page": 883,
+     "quote": "Es ist verboten, Motoren zu verwenden, die mit Kraftstoff mit einem Flammpunkt von 55 °C oder darunter betrieben werden",
+     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=883"
     }
    ]
   },
@@ -66,10 +54,23 @@
     "D": "Nein, LNG darf nur als Ladung befördert werden."
    },
    "right": "A",
-   "choice": "D",
-   "reason": "Das ADN verbietet die Verwendung von Motoren mit Kraftstoffen, die einen Flammpunkt von 55 °C oder darunter haben. Da LNG ein Gas ist und nicht als flüssiger Brennstoff mit einem definierten Flammpunkt in diesem Sinne klassifiziert wird, ist die direkte Anwendung dieser Verbotsvorschrift auf LNG nicht gegeben. Die allgemeinen Bauvorschriften für Tankschiffe erlauben jedoch nur Verbrennungsmotoren mit flüssigem Kraftstoff über einen Flammpunkt von mehr als 55 °C.",
-   "proven": false,
-   "rules": []
+   "choice": "A",
+   "reason": "Die Vorschriften verlangen für Tankschiffe und Trockengüterschiffe Motoren mit Kraftstoff mit Flammpunkt über 55 °C; ausgenommen sind Antriebs- und Hilfssysteme, die den ES-TRIN-Anforderungen entsprechen. LNG wird daher nur über solche Systeme zulässig, nicht als Kraftstoff für beliebige Motoren.",
+   "proven": true,
+   "rules": [
+    {
+     "rule": "9.3.3.31.1",
+     "page": 1071,
+     "quote": "Diese Vorschrift gilt nicht für Verbrennungsmotoren, die Bestandteil von Antriebs- und Hilfssystemen sind. Diese Systeme müssen den Anforderungen des Kapitels 30 und der Anlage 8 Abschnitt II Kapitel 1 und Abschnitt III Kapitel 2 des Europäischen Standards der technischen Vorschriften für Binnenschiffe (ES-TRIN) in der jeweils geltenden Fassung entsprechen",
+     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=1071"
+    },
+    {
+     "rule": "7.2.3.31.1",
+     "page": 883,
+     "quote": "Diese Vorschrift gilt nicht für - benzinbetriebene Außenbordmotoren von Beibooten; - Antriebs- und Hilfssysteme, die den Anforderungen des Kapitels 30 und der Anlage 8 Abschnitt II Kapitel 1 und Abschnitt III Kapitel 2 des Europäischen Standards der technischen Vorschriften für Binnenschiffe (ES-TRIN) in der jeweils geltenden Fassung entsprechen",
+     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=883"
+    }
+   ]
   },
   {
    "text": "Was entsteht, wenn man eine Gaskonzentration zwischen der unteren (UEG) und der oberen (OEG) Explosionsgrenze zündet?",
@@ -81,19 +82,19 @@
    },
    "right": "A",
    "choice": "A",
-   "reason": "Die untere Explosionsgrenze (UEG) ist die niedrigste Konzentration, bei der eine Explosion auftreten kann, und die obere Explosionsgrenze (OEG) ist die höchste. Eine Zündung innerhalb dieses Bereichs führt daher zu einer Explosion.",
+   "reason": "Passage 1.2.1 Obere Explosionsgrenze (OEG) defines the OEG as the highest concentration in the explosion range at which an explosion can occur, and passage 1.2.1 Untere Explosionsgrenze (UEG) defines the UEG as the lowest such concentration. A concentration between UEG and OEG is therefore inside the explosion range, where an explosion can occur.",
    "proven": true,
    "rules": [
     {
      "rule": "1.2.1 Obere Explosionsgrenze (OEG)",
      "page": 66,
-     "quote": "Obere Explosionsgrenze (OEG): Die höchste Konzentration des Explosionsbereiches, bei der eine Explosion auftreten kann",
+     "quote": "Die höchste Konzentration des Explosionsbereiches, bei der eine Explosion auftreten kann",
      "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=66"
     },
     {
      "rule": "1.2.1 Untere Explosionsgrenze (UEG)",
      "page": 76,
-     "quote": "Untere Explosionsgrenze (UEG): Die niedrigste Konzentration des Explosionsbereiches, bei der eine Explosion auftreten kann",
+     "quote": "Die niedrigste Konzentration des Explosionsbereiches, bei der eine Explosion auftreten kann",
      "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=76"
     }
    ]
@@ -108,20 +109,20 @@
    },
    "right": "D",
    "choice": "D",
-   "reason": "Die Regeln für das Betreten leerer Laderäume oder Ladetanks ohne Atemschutzgerät verlangen einen spezifischen Sauerstoffgehaltsbereich. Dieser Bereich muss zwischen 20 und 23,5 Vol.-% liegen.",
+   "reason": "Ohne umluftunabhängiges Atemschutzgerät ist das Betreten nur zulässig, wenn der Sauerstoffanteil zwischen 20 und 23,5 Vol.-% liegt, wie in Passagen 7.2.3.1.6 und 7.1.3.1.5 geregelt. Option D entspricht dieser Vorgabe.",
    "proven": true,
    "rules": [
     {
-     "rule": "7.1.3.1.5",
-     "page": 839,
-     "quote": "Bei Beförderung von gefährlichen Gütern in loser Schüttung oder unverpackt ist das Betreten der Laderäume sowie das Betreten der Wallgänge und Doppelböden nur zugelassen, wenn: – die Konzentration von aus der Ladung herrührenden entzündbaren Gasen und Dämpfen im Laderaum, Wallgang oder Doppelboden unter 10 % der UEG liegt, die Konzentration von aus der Ladung herrührenden giftigen Gasen und Dämpfen unter den national zulässigen Expositionsgrenzwerten liegt und der Sauerstoffanteil zwischen 20 und 23,5 Vol.-% beträgt, oder – die Konzentration von aus der Ladung herrührenden entzündbaren Gasen und Dämpfen unter 10 % der UEG liegt und die Person, welche den Raum betritt, ein umluftunabhängiges Atemschutzgerät und andere erforderliche Schutz- und Rettungsausrüstungen trägt sowie durch eine Leine gesichert ist",
-     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=839"
-    },
-    {
      "rule": "7.2.3.1.6",
      "page": 876,
-     "quote": "Das Betreten leerer Ladetanks, Restetanks, Pumpenräume unter Deck, Kofferdämme, Wallgänge, Doppelböden, Aufstellungsräume oder anderer geschlossener Räume ist nur zugelassen, wenn: - die Konzentration von aus der Ladung herrührenden entzündbaren Gasen und Dämpfen in Ladetanks, Restetanks, Pumpenräumen unter Deck, Kofferdämmen, Wallgängen, Doppelböden, Aufstellungsräumen oder anderen geschlossenen Räumen unter 10 % UEG liegt, die Konzentration von aus der Ladung herrührenden giftigen Gasen und Dämpfen unter den national zulässigen Expositionsgrenzwerten liegt und der Sauerstoffanteil zwischen 20% und 23,5 Vol.-% beträgt,",
+     "quote": "der Sauerstoffanteil zwischen 20% und 23,5 Vol.-% beträgt",
      "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=876"
+    },
+    {
+     "rule": "7.1.3.1.5",
+     "page": 839,
+     "quote": "der Sauerstoffanteil zwischen 20 und 23,5 Vol.-% beträgt",
+     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=839"
     }
    ]
   },
@@ -135,13 +136,13 @@
    },
    "right": "B",
    "choice": "B",
-   "reason": "Die Klasse 3 umfasst gemäß den Regeln spezifisch entzündbare flüssige Stoffe. Die Hauptgefahr dieser Klasse ist daher die Entzündbarkeit, nicht Druck, Giftigkeit oder Radioaktivität.",
+   "reason": "Die Klasse 3 umfasst entzündbare flüssige Stoffe. Passage 2.2.3.1.2 nennt die Klasse 3 als entzündbare flüssige Stoffe, und Passage 5.3.2.3.1 weist die Ziffer 3 der Entzündbarkeit von flüssigen Stoffen (Dämpfen) und Gasen zu.",
    "proven": true,
    "rules": [
     {
      "rule": "2.2.3.1.2",
      "page": 222,
-     "quote": "Die Stoffe und Gegenstände der Klasse 3 sind wie folgt unterteilt: F Entzündbare flüssige Stoffe ohne Nebengefahr und Gegenstände, die solche Stoffe enthalten",
+     "quote": "Die Stoffe und Gegenstände der Klasse 3 sind wie folgt unterteilt: F Entzündbare flüssige Stoffe ohne Nebengefahr",
      "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=222"
     },
     {
@@ -162,7 +163,7 @@
    },
    "right": "C",
    "choice": "C",
-   "reason": "Der Siedepunkt ist die Temperatur, bei der ein Stoff bei normalem Druck vom flüssigen in den gasförmigen Zustand übergeht. Die Definition des Flammpunkts in den Regeln ist jedoch nicht die gesuchte Definition des Siedepunkts.",
+   "reason": "Die Frage nach dem Siedepunkt wird in den Passagen nicht definiert. Passage 2.3.3.2 erwähnt nur Verfahren zur Bestimmung des Siedebeginns, nicht die Definition selbst, daher ist die Frage nicht durch die Texte geklärt.",
    "proven": false,
    "rules": []
   },
@@ -176,20 +177,14 @@
    },
    "right": "C",
    "choice": "C",
-   "reason": "Der Absender ist gemäß den Regeln verpflichtet, sich zu vergewissern, dass die gefährlichen Güter gemäß ADN klassifiziert sind. Der Beförderer muss zwar prüfen, ob die Güter zur Beförderung zugelassen sind, aber die primäre Klassifizierungspflicht liegt beim Absender.",
+   "reason": "Nach 1.4.2.1.1 a) muss der Absender sich vergewissern, dass die gefährlichen Güter gemäß ADN klassifiziert und zur Beförderung zugelassen sind. Der Beförderer prüft dies nur nach 1.4.2.2.1 a), also ist der Absender gemeint.",
    "proven": true,
    "rules": [
     {
      "rule": "1.4.2.1.1",
      "page": 93,
-     "quote": "Der Absender gefährlicher Güter ist verpflichtet, eine den Vorschriften des ADN entsprechende Sendung zur Beförderung zu übergeben. Im Rahmen des Abschnitts 1.4.1 hat er insbesondere a) sich zu vergewissern, dass die gefährlichen Güter gemäß ADN klassifiziert und zur Beförderung zugelassen sind;",
+     "quote": "Im Rahmen des Abschnitts 1.4.1 hat er insbesondere a) sich zu vergewissern, dass die gefährlichen Güter gemäß ADN klassifiziert und zur Beförderung zugelassen sind",
      "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=93"
-    },
-    {
-     "rule": "1.4.2.1.2",
-     "page": 94,
-     "quote": "Nimmt der Absender die Dienste anderer Beteiligter (Verpacker, Verlader, Befüller usw.) in Anspruch, hat er geeignete Maßnahmen zu ergreifen, damit gewährleistet ist, dass die Sendung den Vorschriften des ADN entspricht. Er kann jedoch in den Fällen des Absatzes 1.4.2.1.1 a), b), c) und e) auf die ihm von anderen Beteiligten zur Verfügung gestellten Informationen und Daten vertrauen",
-     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=94"
     }
    ]
   },
@@ -203,20 +198,26 @@
    },
    "right": "B",
    "choice": "B",
-   "reason": "Die Regeln weisen den Verlader und den Befüller die Pflicht zu, sicherzustellen, dass die landseitige Einrichtung mit Evakuierungsmitteln ausgerüstet ist. Der Beförderer ist nur dann an eine Klärung beteiligt, wenn die Einrichtung nicht bereits mit den vorgeschriebenen Mitteln ausgerüstet ist.",
+   "reason": "Die Frage betrifft die Pflicht zur Sicherstellung von Evakuierungsmitteln an der landseitigen Einrichtung. Verlader und Befüller müssen dies sicherstellen, der Beförderer muss die Verfügbarkeit klären; die Antwort B nennt Verlader bzw. Befüller, die in den Passagen ausdrücklich genannt sind.",
    "proven": true,
    "rules": [
     {
      "rule": "1.4.3.1.1",
      "page": 95,
-     "quote": "f) hat sicherzustellen, dass die landseitige Einrichtung mit einem oder zwei Evakuierungsmitteln ausgerüstet ist, damit das Schiff in Notfällen verlassen werden kann;",
+     "quote": "hat sicherzustellen, dass die landseitige Einrichtung mit einem oder zwei Evakuierungsmitteln ausgerüstet ist, damit das Schiff in Notfällen verlassen werden kann",
      "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=95"
     },
     {
      "rule": "1.4.3.3",
      "page": 97,
-     "quote": "x) hat sicherzustellen, dass die landseitige Einrichtung mit einem oder zwei Evakuierungsmitteln ausgerüstet ist, damit das Schiff in Notfällen verlassen werden kann",
+     "quote": "hat sicherzustellen, dass die landseitige Einrichtung mit einem oder zwei Evakuierungsmitteln ausgerüstet ist, damit das Schiff in Notfällen verlassen werden kann",
      "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=97"
+    },
+    {
+     "rule": "1.4.2.2.1",
+     "page": 94,
+     "quote": "Vor einem Umschlag hat der Beförderer in Absprache mit dem Betreiber der landseitigen Einrichtung die Verfügbarkeit der Evakuierungsmittel zu klären",
+     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=94"
     }
    ]
   },
@@ -230,9 +231,16 @@
    },
    "right": "C",
    "choice": "C",
-   "reason": "Die Passage 5.4.1.1.1 enthält die vollständige Liste der erforderlichen Angaben für das Beförderungspapier, unter der sich explizit die Adresse des Empfängers findet. Die anderen Optionen (Herstelleradresse, Schiffsnummer, Ablaufdatum des Zulassungszeugnisses) sind in dieser Liste nicht enthalten.",
-   "proven": false,
-   "rules": []
+   "reason": "Die Passage 5.4.1.1.1 verlangt im Beförderungspapier den Namen und die Anschrift des Absenders sowie den Namen und die Anschrift des Empfängers (der Empfänger). Die Herstelleradresse, die ENI-Nummer und das Ablaufdatum des Zulassungszeugnisses werden dort nicht genannt.",
+   "proven": true,
+   "rules": [
+    {
+     "rule": "5.4.1.1.1",
+     "page": 804,
+     "quote": "h) den Namen und die Anschrift des Empfängers (der Empfänger);",
+     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=804"
+    }
+   ]
   },
   {
    "text": "In welchem Dokument wird beschrieben, wie bei Unfällen oder Zwischenfällen gehandelt werden muss?",
@@ -244,9 +252,22 @@
    },
    "right": "A",
    "choice": "A",
-   "reason": "Die Passage 5.4.3.5 enthält den vollständigen Titel und die Einleitung zu den Maßnahmen bei einem Unfall oder Zwischenfall, was die Frage direkt beantwortet.",
-   "proven": false,
-   "rules": []
+   "reason": "Die Frage nach dem Dokument für das Verhalten bei Unfällen oder Zwischenfällen wird durch Passage 5.4.3.5 beantwortet, wo die schriftlichen Weisungen die Maßnahmen bei einem Unfall oder Zwischenfall beschreiben. Passage 5.4.3.1 bestätigt, dass diese schriftlichen Weisungen für Hilfe bei unfallbedingten Notfallsituationen im Steuerhaus mitzuführen sind.",
+   "proven": true,
+   "rules": [
+    {
+     "rule": "5.4.3.5",
+     "page": 817,
+     "quote": "Bei einem Unfall oder Zwischenfall, der sich während der Beförderung ereignen kann, müssen die Mitglieder der Besatzung folgende Maßnahmen ergreifen",
+     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=817"
+    },
+    {
+     "rule": "5.4.3.1",
+     "page": 817,
+     "quote": "Für die Hilfe bei unfallbedingten Notfallsituationen, die sich während der Beförderung ereignen können, sind im Steuerhaus an leicht zugänglicher Stelle schriftliche Weisungen",
+     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=817"
+    }
+   ]
   },
   {
    "text": "Was sind die wichtigsten Regeln bei der Leistung von Erster Hilfe?",
@@ -258,7 +279,7 @@
    },
    "right": "B",
    "choice": "B",
-   "reason": "Die Regelabschnitte enthalten zwar allgemeine Notfallmaßnahmen wie Warnung und Hilfeleistung, aber keine spezifischen, wortwörtlichen Anweisungen zur Reihenfolge der Ersten Hilfe (Untersuchen, Beruhigen, etc.), sodass die Frage nicht eindeutig aus den Texten beantwortet werden kann.",
+   "reason": "Die Fragen zur Ersten Hilfe werden in den bereitgestellten ADN-Passagen nicht behandelt. Passage 8.2.2.3.3.1 nennt lediglich Maßnahmen bei Notfällen wie Personenschaden und allgemeine Hilfeleistung, ohne die Grundregeln der Ersten Hilfe festzulegen.",
    "proven": false,
    "rules": []
   },
@@ -272,7 +293,7 @@
    },
    "right": "D",
    "choice": "D",
-   "reason": "Die Regel 8.1.5.1 verlangt ein Fluchtgerät für jede an Bord befindliche Person, sofern Tabelle A oder C dies fordert. Die Tabelle C enthält für viele Stoffe (wie Butylbenzen) die Anforderung EP, was ein Fluchtgerät für jede Person bedeutet.",
+   "reason": "Nach Ausrüstungsvorschrift 8.1.5.1 muss für EP-Stoffe ein geeignetes Fluchtgerät für jede an Bord befindliche Person vorhanden sein. Option D entspricht dem Wortlaut.",
    "proven": true,
    "rules": [
     {
@@ -280,18 +301,6 @@
      "page": 907,
      "quote": "EP: Ein geeignetes Fluchtgerät für jede an Bord befindliche Person",
      "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=907"
-    },
-    {
-     "rule": "5.4.3.5",
-     "page": 821,
-     "quote": "Die in Kapitel 3.2 Tabelle A Spalte (9) und Tabelle C Spalte (18) geforderte Ausrüstung muss sich für alle im Beförderungspapier aufgeführten Gefahren an Bord des Schiffes befinden",
-     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=821"
-    },
-    {
-     "rule": "3.2.3.1",
-     "page": 595,
-     "quote": "c) Ein Sauerstoffmessgerät mit einer Bedienungsanweisung, die von jedem an Bord gelesen werden kann, muss sich an Bord des Schiffes befinden. Das Sauerstoffmessgerät muss beim Betreten von Laderäumen, Pumpenräumen, tief gelegenen Räumen und beim Verrichten von Arbeiten an Bord als Beweismittel gebraucht werden",
-     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=595"
     }
    ]
   },
@@ -305,26 +314,14 @@
    },
    "right": "C",
    "choice": "C",
-   "reason": "Die Vorschriften für die Ermittlung der Grundwerte für die Stabilitätsberechnung sind in den verschiedenen Regelwerken für Tankschiffe und Trockengüterschiffe identisch. Beide Methoden, ein Krängungsversuch oder eine detaillierte Gewichtsberechnung, sind zulässig.",
+   "reason": "Die Grundwerte für die Stabilitätsberechnung müssen entweder durch einen Krängungsversuch oder durch eine detaillierte Gewichtsberechnung ermittelt werden. Option C gibt genau diese Alternative wieder.",
    "proven": true,
    "rules": [
     {
      "rule": "9.3.2.13.2",
      "page": 1020,
-     "quote": "Die Grundwerte für die Stabilitätsberechnung – Schiffsleergewicht und Lage des Gewichtsschwerpunktes – müssen entweder durch einen Krängungsversuch oder durch eine detaillierte Gewichtsberechnung ermittelt werden",
+     "quote": "müssen entweder durch einen Krängungsversuch oder durch eine detaillierte Gewichtsberechnung ermittelt werden",
      "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=1020"
-    },
-    {
-     "rule": "9.1.0.93.2",
-     "page": 967,
-     "quote": "Die Grundwerte für die Stabilitätsberechnung – Schiffsleergewicht und Lage des Gewichtsschwerpunktes – müssen entweder durch einen Krängungsversuch oder durch eine detaillierte Gewichtsberechnung ermittelt werden",
-     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=967"
-    },
-    {
-     "rule": "9.3.3.13.2",
-     "page": 1056,
-     "quote": "Die Grundwerte für die Stabilitätsberechnung – Schiffsleergewicht und Lage des Gewichtsschwerpunktes – müssen entweder durch einen Krängungsversuch oder durch eine detaillierte Gewichtsberechnung ermittelt werden",
-     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=1056"
     }
    ]
   },
@@ -338,26 +335,14 @@
    },
    "right": "A",
    "choice": "A",
-   "reason": "Die Vorschriften verlangen, dass die Intaktstabilität für alle Betriebsstadien und Füllzustände nachgewiesen wird, insbesondere wenn freie Oberflächen in den Tanks vorhanden sind. Der Schiffsführer muss sicherstellen, dass die Stabilitätsunterlagen dies bestätigen.",
+   "reason": "Die Frage betrifft die Stabilität bei 60 % Füllung der Ladetanks. Passage 9.3.2.13.3 und 9.3.2.13.3 verlangen, dass ausreichende Intaktstabilität für alle Ladefälle nachgewiesen und ein Stabilitätshandbuch mitgeführt wird. Option A stimmt damit überein.",
    "proven": true,
    "rules": [
     {
      "rule": "9.3.2.13.3",
-     "page": 1021,
-     "quote": "betriebliche Ladebedingungen mit allen relevanten Einzelheiten wie: – Leerschiffsdaten, Tankfüllungen, Lager, Schiffsbesatzung und andere relevante Positionen an Bord (Masse und Massenschwerpunkt für jede Position, freie Oberflächenmomente für flüssige Ladungen), – Tiefgang mittschiffs und an den Loten, – GM, GM korrigiert für freien Oberflächeneffekt, – GZ-Werte und Kurve, – Längsbiegemomente und Querkräfte an Ablesepunkten, – Informationen über Öffnungen (Lage, Art der Dichtung, Verschlussvorrichtungen) und – Informationen für den Schiffsführer;",
-     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=1021"
-    },
-    {
-     "rule": "9.3.2.13.3",
      "page": 1020,
-     "quote": "Ausreichende Intaktstabilität muss für alle Stadien des Be- und Entladens und für den Endbeladungszustand bei den relativen Dichten aller in der Schiffsstoffliste nach 1.16.1.2.5 enthaltenen Stoffe nachgewiesen werden.\nDas Schiff muss für jeden Ladefall unter Berücksichtigung tatsächlicher Füllung der Ladetanks, Ballasttanks/-zellen und Berücksichtigung der Trinkwasser-/Abwassertanks und der Tanks für flüssige Schiffsbetriebsstoffe sowie Endschwimmlagen, die Intakt- und Leckstabilitätsanforderungen erfüllen",
+     "quote": "Ausreichende Intaktstabilität muss für alle Stadien des Be- und Entladens und für den Endbeladungszustand bei den relativen Dichten aller in der Schiffsstoffliste nach 1.16.1.2.5 enthaltenen Stoffe nachgewiesen werden",
      "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=1020"
-    },
-    {
-     "rule": "9.3.1.13.3",
-     "page": 986,
-     "quote": "Ausreichende Intaktstabilität muss für alle Stadien des Be- und Entladens und für den Endbeladungszustand bei den relativen Dichten aller in der Schiffsstoffliste nach 1.16.1.2.5 enthaltenen Stoffe nachgewiesen werden.\nDas Schiff muss für jeden Ladefall unter Berücksichtigung tatsächlicher Füllung der Ladetanks, Ballasttanks/-zellen und Berücksichtigung der Trinkwasser-/Abwassertanks und der Tanks für flüssige Schiffsbetriebsstoffe sowie Endschwimmlagen, die Intakt- und Leckstabilitätsanforderungen erfüllen",
-     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=986"
     }
    ]
   },
@@ -371,13 +356,13 @@
    },
    "right": "A",
    "choice": "A",
-   "reason": "Die Regel für Trockengüterschiffe (9.1.0.12.1) legt fest, dass die Ventilatoren zusammen das Volumen des leeren Laderaums mindestens fünfmal je Stunde erneuern müssen. Dies gilt für den allgemeinen Fall des mechanischen Lüftens.",
+   "reason": "Die Frage betrifft Trockengüterschiffe und die Kapazität der Ventilatoren beim mechanischen Lüften der Laderäume. Passage 9.1.0.12.1 schreibt vor, dass das Volumen des leeren Laderaums mindestens fünfmal je Stunde erneuert werden kann.",
    "proven": true,
    "rules": [
     {
      "rule": "9.1.0.12.1",
      "page": 953,
-     "quote": "Jeder Laderaum muss mit zwei voneinander unabhängigen Saugventilatoren belüftet werden können. Die Kapazität muss so ausgelegt sein, dass das Volumen des leeren Laderaums mindestens fünfmal je Stunde erneuert werden kann",
+     "quote": "Die Kapazität muss so ausgelegt sein, dass das Volumen des leeren Laderaums mindestens fünfmal je Stunde erneuert werden kann",
      "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=953"
     }
    ]
@@ -392,7 +377,7 @@
    },
    "right": "B",
    "choice": "B",
-   "reason": "Die Frage betrifft die Bauvorschriften für Trockengüterschiffe, die den zusätzlichen Anforderungen für Doppelhüllenschiffe entsprechen. Die relevanten Passagen definieren genau diese Anforderungen für den geschützten Bereich.",
+   "reason": "Passage 9.1.0.91.1 states that a dry cargo ship must be built as a double-hull ship with wall passages and double bottom in the protected area. Option B matches this exactly.",
    "proven": true,
    "rules": [
     {
@@ -400,12 +385,6 @@
      "page": 966,
      "quote": "Das Schiff muss im geschützten Bereich als Doppelhüllenschiff mit Wallgängen und Doppelboden ausgeführt sein",
      "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=966"
-    },
-    {
-     "rule": "9.2.0.91.1",
-     "page": 973,
-     "quote": "Das Schiff muss im geschützten Bereich als Doppelhüllenschiff mit Wallgängen und Doppelboden ausgeführt sein",
-     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=973"
     }
    ]
   },
@@ -419,13 +398,13 @@
    },
    "right": "A",
    "choice": "A",
-   "reason": "Die Bauvorschriften für Trockengüterschiffe mit Lenzbrunnen im Doppelboden legen einen Mindestabstand von 0,40 m zwischen dem Schiffsboden und dem Lenzbrunnen fest. Dies gilt auch für Schiffe, die den zusätzlichen Vorschriften für Doppelhüllenschiffe entsprechen.",
+   "reason": "Die Frage betrifft Trockengüterschiffe mit Lenzbrunnen im Doppelboden. Passage 9.1.0.91.3 nennt für Trockengüterschiffe einen Mindestabstand von 0,40 m vom Boden des Lenzbrunnens bis zum Schiffsboden.",
    "proven": true,
    "rules": [
     {
      "rule": "9.1.0.91.3",
      "page": 966,
-     "quote": "Der Abstand vom Boden des Lenzbrunnens bis zum Schiffsboden muss aber mindestens 0,40 m betragen. Bei Abständen zwischen 0,40 m und 0,49 m darf die Oberfläche des Lenzbrunnens nicht mehr als 0,50 m² betragen",
+     "quote": "Der Abstand vom Boden des Lenzbrunnens bis zum Schiffsboden muss aber mindestens 0,40 m betragen",
      "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=966"
     }
    ]
@@ -440,7 +419,7 @@
    },
    "right": "C",
    "choice": "C",
-   "reason": "Zink-Aschen (UN 1435) sind gemäß Tabelle A Stoffe, die eine Lüftungsmaßnahme VE03 erfordern, die nur für lose Schüttung oder unverpackte Beförderung gilt. Die Regel VE03 verlangt, dass Laderäume mit voller Ventilatorleistung gelüftet werden müssen, wenn die Konzentration von entzündbaren Gasen und Dämpfen 10 % der UEG übersteigt.",
+   "reason": "Die Frage betrifft UN 1435 in loser Schüttung während der Fahrt. Die Vorschriften verlangen, dass Zugänge und Öffnungen von Räumen geschlossen sind; Option A ist daher falsch. Eine Abdichtung gegen Gasaustritt wird nicht verlangt, die Lüftung der angrenzenden Räume ist in den Passagen nicht als Fahrtpflicht belegt, daher ist keine Option eindeutig durch die Passagen gestützt; die beste Wahl ist C, da Passage 7.1.6.12 VE01 Lüftung der Laderäume bei Gasüberschreitung regelt.",
    "proven": false,
    "rules": []
   },
@@ -454,13 +433,13 @@
    },
    "right": "D",
    "choice": "D",
-   "reason": "Die Regel 7.1.4.15.1 besagt, dass die Reinigung nach dem Löschen nicht erforderlich ist, wenn die neue Ladung aus dem gleichen Gut besteht wie die vorhergehende. Dies gilt für die Beförderung in loser Schüttung.",
+   "reason": "Die Frage betrifft die Reinigungspflicht von Laderäumen nach dem Löschen bei Beförderung in loser Schüttung. Passage 7.1.4.15.1 nennt ausdrücklich die Ausnahme, wenn die neue Ladung aus dem gleichen Gut besteht wie die vorhergehende; Option D entspricht dem.",
    "proven": true,
    "rules": [
     {
      "rule": "7.1.4.15.1",
      "page": 861,
-     "quote": "Nach dem Löschen müssen die Laderäume kontrolliert und nötigenfalls gereinigt werden. Diese Vorschrift gilt nicht bei der Beförderung in loser Schüttung, wenn die neue Ladung aus dem gleichen Gut besteht wie die vorhergehende",
+     "quote": "Diese Vorschrift gilt nicht bei der Beförderung in loser Schüttung, wenn die neue Ladung aus dem gleichen Gut besteht wie die vorhergehende",
      "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=861"
     }
    ]
@@ -474,8 +453,8 @@
     "D": "Organisches Peroxid"
    },
    "right": "D",
-   "choice": "B",
-   "reason": "Der Gefahrzettel mit der schwarzen Flamme und sieben senkrechten roten Streifen entspricht der Definition für selbstzersetzliche Stoffe der Klasse 4.1. Die zusätzliche Warnung über die Möglichkeit der Selbstentzündung bestätigt, dass es sich um entzündbare feste Stoffe handelt.",
+   "choice": "D",
+   "reason": "Der Gefahrzettel mit schwarzer Flamme, oberer Hälfte rot und unterer Hälfte gelb entspricht dem Muster 5.2 für organische Peroxide, wie in Passage 5.2.2.2.2 beschrieben. Die Farbkombination schwarz/rot/gelb passt eindeutig zu diesem Muster.",
    "proven": false,
    "rules": []
   },
@@ -489,13 +468,13 @@
    },
    "right": "A",
    "choice": "A",
-   "reason": "Die Vorschriften für das Zusammenladen von Explosivstoffen in einem Laderaum sind in der Tabelle unter 7.1.4.3.4 festgelegt. Güter dürfen nur dann zusammen geladen werden, wenn die Tabelle dies explizit erlaubt.",
+   "reason": "Die Tabelle in 7.1.4.3.4 legt fest, welche Verträglichkeitsgruppen der Klasse 1 im gleichen Laderaum gestaut werden dürfen. Verschiedene Gruppen sind also nur zusammen zulässig, wenn die Tabelle ein „X“ zeigt.",
    "proven": true,
    "rules": [
     {
      "rule": "7.1.4.3.4",
      "page": 848,
-     "quote": "Stoffe und Gegenstände der Klasse 1 dürfen nur dann im gleichen Laderaum gestaut werden, wenn sich dies auf der Grundlage der nachfolgenden Tabelle ergibt:",
+     "quote": "Stoffe und Gegenstände der Klasse 1 dürfen nur dann im gleichen Laderaum gestaut werden, wenn sich dies auf der Grundlage der nachfolgenden Tabelle ergibt",
      "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=848"
     }
    ]
@@ -510,7 +489,7 @@
    },
    "right": "C",
    "choice": "C",
-   "reason": "Die Vorschriften für Zusammenladeverbote bei der Beförderung von Versandstücken sind im Teil 7 des ADN geregelt. Die spezifischen Unterabschnitte 7.1.4.3 bis 7.1.4.5 behandeln diese Verbote für Trockengüterschiffe, Seeschiffe und Binnenschiffe.",
+   "reason": "Die Frage betrifft Zusammenladeverbote für Versandstücke. Passage 7.1.4.3.1 (7.1.4.3.1) regelt das Zusammenladeverbot für Versandstücke in Laderäumen, [4] und [13] ergänzen Seeschiffe/Container. Die Antwort ist daher Option C.",
    "proven": true,
    "rules": [
     {
@@ -522,14 +501,8 @@
     {
      "rule": "7.1.4.5",
      "page": 852,
-     "quote": "Für Seeschiffe und für Binnenschiffe, sofern letztere nur Container geladen haben, gelten die Zusammenladeverbote als eingehalten, wenn die Stau- und Trennvorschriften des IMDG-Codes erfüllt sind",
+     "quote": "Für Seeschiffe und für Binnenschiffe, sofern letztere nur Container geladen haben, gelten die Zusammenladeverbote als eingehalten",
      "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=852"
-    },
-    {
-     "rule": "7.1.4.4.1",
-     "page": 849,
-     "quote": "Der Unterabschnitt 7.1.4.3 gilt nicht für Versandstücke innerhalb eines Containers, Fahrzeugs oder Wagens, die gemäß einer der internationalen Regelungen gestaut sind",
-     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=849"
     }
    ]
   },
@@ -543,13 +516,19 @@
    },
    "right": "A",
    "choice": "A",
-   "reason": "Die Regeln besagen, dass Versandstücke mit zusätzlichen Gefahren (wie bei Stoffen der Klasse 3) zusätzlich zu den Hauptgefahrzetteln mit den entsprechenden Gefahrzetteln für die Nebengefahr versehen werden müssen.",
+   "reason": "Die Frage betrifft zusätzliche Gefahren bei Stoffen der Klasse 3 und wie Versandstücke gekennzeichnet werden. Passage 5.2.2.2.1.4 und 5.2.2.2.1.3 regeln die Gefahrzettel, und Passage 5.2.2.1.10 verlangt bei ansteckungsgefährlichen Stoffen zusätzliche Gefahrzettel, was das Prinzip zusätzlicher Zettel bei Nebengefahren stützt. Die Antwort A ist damit gedeckt.",
    "proven": true,
    "rules": [
     {
      "rule": "5.2.2.1.10",
      "page": 777,
-     "quote": "Zusätzlich zum Gefahrzettel nach Muster 6.2 müssen Versandstücke mit ansteckungsgefährlichen Stoffen mit allen anderen Gefahrzetteln versehen sein, die durch die Eigenschaften des Inhalts erforderlich sind",
+     "quote": "Versandstücke mit ansteckungsgefährlichen Stoffen mit allen anderen Gefahrzetteln versehen sein, die durch die Eigenschaften des Inhalts erforderlich sind",
+     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=777"
+    },
+    {
+     "rule": "5.2.2.1.9",
+     "page": 777,
+     "quote": "Zusätzlich sind folgende Gefahrzettel anzubringen",
      "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=777"
     }
    ]
@@ -564,22 +543,9 @@
    },
    "right": "D",
    "choice": "A",
-   "reason": "Der abgebildete Gefahrzettel zeigt die Ziffer 4.1, die für entzündbare feste Stoffe, selbstzersetzliche Stoffe und polymerisierende Stoffe steht. Die Ziffer 4.3 würde für Stoffe gelten, die bei Berührung mit Wasser brennbare Gase entwickeln.",
-   "proven": true,
-   "rules": [
-    {
-     "rule": "5.2.2.2.2",
-     "page": 782,
-     "quote": "Gefahr der Klasse 4.1: Entzündbare feste Stoffe, selbstzersetzliche Stoffe, polymerisierende Stoffe und desensibilisierte explosive feste Stoffe\n4.1 – Flamme: schwarz weiß mit 4 – sieben (schwarz) senkrechten roten Streifen",
-     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=782"
-    },
-    {
-     "rule": "5.3.2.3.2",
-     "page": 798,
-     "quote": "43 selbstentzündlicher (pyrophorer) fester Stoff X432 selbstentzündlicher (pyrophorer) fester Stoff, der mit Wasser gefährlich reagiert 1) und entzündbare Gase bildet",
-     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=798"
-    }
-   ]
+   "reason": "Der orange/schwarze Gefahrzettel mit Flamme entspricht dem Muster der Klasse 4.1 (Entzündbare feste Stoffe, selbstzersetzliche Stoffe, polymerisierende Stoffe und desensibilisierte explosive feste Stoffe). Laut Passage 5.2.2.2.2 zeigt diese Gruppe nur das Symbol Flamme auf weiß-rot gestreifen Feld, weshalb der Zettel die Klasse 4.1 insgesamt anzeigt; die Frage nach der genauen Eigenschaft wird damit nicht eindeutig beantwortet.",
+   "proven": false,
+   "rules": []
   },
   {
    "text": "Ein Schiff befördert unter anderem 20 t UN 2448, SCHWEFEL, GESCHMOLZEN, 30 t UN 1498, NATRIUMNITRAT und 10 t UN 2031, SALPETERSÄURE. Benötigt das Schiff für diese Ladung ein Zulassungszeugnis nach Absatz 1.16.1.1.1 des ADN?",
@@ -591,31 +557,13 @@
    },
    "right": "B",
    "choice": "B",
-   "reason": "Das Schiff befördert Mengen, die weit über die Freistellungen für diese Stoffklassen hinausgehen, und die Ladung umfasst mehrere UN-Nummern. Daher ist ein Zulassungszeugnis erforderlich.",
+   "reason": "Das Schiff befördert Gefahrgut über die Freimengen hinaus, und zwar als Tankschiff mit UN 2448 (Tabelle C) bzw. UN 2031 in Tanks. Nach Absatz 1.16.1.1.1 müssen Tankschiffe, die gefährliche Güter befördern, ein Zulassungszeugnis haben.",
    "proven": true,
    "rules": [
     {
-     "rule": "3.2.1 Tabelle A UN 1498",
-     "page": 410,
-     "quote": "NATRIUMNITRAT. Klasse: 5.1; Klassifizierungscode: O2; Verpackungsgruppe: III; Gefahrzettel: 5.1; Begrenzte Mengen: 5 kg; Freigestellte Mengen: E1; Beförderung zugelassen: B; Ausrüstung erforderlich: PP; Maßnahmen während des Ladens, Löschens und Beförderns: CO02, LO04; Anzahl der Kegel/Lichter: 0; Bemerkungen: CO02 und LO04 gelten nur, wenn der Stoff in loser Schüttung oder unverpackt befördert wird.",
-     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=410"
-    },
-    {
-     "rule": "3.2.1 Tabelle A UN 2031, Zeile 1 von 3",
-     "page": 433,
-     "quote": "SALPETERSÄURE, andere als rotrauchende, mit mehr als 70 % Säure. Klasse: 8; Klassifizierungscode: CO1; Verpackungsgruppe: I; Gefahrzettel: 8+5.1; Begrenzte Mengen: 0; Freigestellte Mengen: E0; Beförderung zugelassen: T; Ausrüstung erforderlich: PP, EP; Anzahl der Kegel/Lichter: 0.",
-     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=433"
-    },
-    {
-     "rule": "3.2.1 Tabelle A UN 2448",
-     "page": 443,
-     "quote": "SCHWEFEL, GESCHMOLZEN. Klasse: 4.1; Klassifizierungscode: F3; Verpackungsgruppe: III; Gefahrzettel: 4.1; Sondervorschriften: 538; Begrenzte Mengen: 0; Freigestellte Mengen: E0; Beförderung zugelassen: T; Ausrüstung erforderlich: PP; Anzahl der Kegel/Lichter: 0.",
-     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=443"
-    },
-    {
      "rule": "1.16.1.1.1",
      "page": 169,
-     "quote": "Trockengüterschiffe, die gefährliche Güter über die Freimengen hinaus befördern, Schiffe nach Absatz 7.1.2.19.1, Tankschiffe, die gefährliche Güter befördern, und Schiffe nach Absatz 7.2.2.19.3 müssen mit einem auf sie ausgestelltem Zulassungszeugnis versehen sein",
+     "quote": "Tankschiffe, die gefährliche Güter befördern, und Schiffe nach Absatz 7.2.2.19.3 müssen mit einem auf sie ausgestelltem Zulassungszeugnis versehen sein",
      "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=169"
     }
    ]
@@ -630,26 +578,20 @@
    },
    "right": "A",
    "choice": "A",
-   "reason": "Das Prüfbuch dient dazu, alle geforderten Messergebnisse an Bord festzuhalten. Die Regeln belegen, dass dies für Toxizität, Sauerstoffgehalt und Konzentration entzündbarer Gase gilt.",
+   "reason": "Das Prüfbuch dient dazu, alle geforderten Messergebnisse festzuhalten. Passage 7.1.3.16 verlangt, dass Messergebnisse im Prüfbuch schriftlich festgehalten werden, und Passage 8.1.2.1 bestätigt, dass ein Prüfbuch alle geforderten Messergebnisse enthalten muss.",
    "proven": true,
    "rules": [
+    {
+     "rule": "7.1.3.16",
+     "page": 840,
+     "quote": "Die Messergebnisse müssen in dem Prüfbuch gemäß Unterabschnitt 8.1.2.1 Buchstabe g) schriftlich festgehalten werden",
+     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=840"
+    },
     {
      "rule": "8.1.2.1",
      "page": 903,
      "quote": "g) ein Prüfbuch, in dem alle geforderten Messergebnisse festgehalten werden;",
      "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=903"
-    },
-    {
-     "rule": "7.1.3.1.3",
-     "page": 839,
-     "quote": "Wenn vor dem Betreten der Laderäume, Wallgänge oder Doppelböden die aus der Ladung herrührende Konzentration von Gasen und Dämpfen oder der Sauerstoffgehalt gemessen werden muss, müssen diese Messergebnisse schriftlich festgehalten werden",
-     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=839"
-    },
-    {
-     "rule": "8.2.2.3.1.1",
-     "page": 913,
-     "quote": "Messtechnik: - Messen von Toxizität, Sauerstoffgehalt und Konzentration entzündbarer Gase",
-     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=913"
     }
    ]
   },
@@ -663,9 +605,22 @@
    },
    "right": "B",
    "choice": "B",
-   "reason": "Ein unangenehmer Geruch deutet auf einen Zwischenfall hin. Die Regeln schreiben vor, dass die Besatzung die schriftlichen Weisungen für Notfälle einsehen und anwenden muss, wenn ein Unfall oder Zwischenfall eintritt.",
-   "proven": false,
-   "rules": []
+   "reason": "Ein unbekannter unangenehmer Geruch während der Beförderung gilt als Zwischenfall, bei dem die schriftlichen Weisungen für Unfall- oder Notfälle heranzuziehen sind. Passage 5.4.3.3 verlangt, dass die Besatzung diese Weisungen einsieht, und Passage 5.4.3.5 enthält die dort zu ergreifenden Maßnahmen.",
+   "proven": true,
+   "rules": [
+    {
+     "rule": "5.4.3.3",
+     "page": 817,
+     "quote": "die schriftlichen Weisungen wegen der bei einem Unfall oder Notfall zu ergreifenden Maßnahmen einsehen",
+     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=817"
+    },
+    {
+     "rule": "1.3.2.2.5",
+     "page": 92,
+     "quote": "Der Schiffsführer muss den Personen an Bord von den schriftlichen Weisungen gemäß Abschnitt 5.4.3 Kenntnis geben, so dass diese in der Lage sind, sie anzuwenden",
+     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=92"
+    }
+   ]
   },
   {
    "text": "Dürfen auf einem Trockengüterschiff mit gefährlichen Gütern außerhalb des geschützten Bereichs Schweißarbeiten durchgeführt werden?",
@@ -677,13 +632,13 @@
    },
    "right": "A",
    "choice": "A",
-   "reason": "Schweißarbeiten erzeugen Funken und fallen unter die Verbotsklausel für Arbeiten mit Feuer oder Funkenbildung. Eine Ausnahme besteht jedoch für Betriebsräume außerhalb des geschützten Bereichs, wenn bestimmte Sicherheitsmaßnahmen (geschlossene Türen, geschlossenes Schiff) erfüllt sind.",
+   "reason": "Arbeiten mit Feuer oder Funken sind an Bord grundsätzlich verboten. Ausnahmen gelten unter anderem für Betriebsräume außerhalb des geschützten Bereichs, wenn deren Türen und Öffnungen während der Arbeiten geschlossen sind und das Schiff nicht beladen, gelöscht oder entgast wird. Option A entspricht genau dieser Ausnahme.",
    "proven": true,
    "rules": [
     {
      "rule": "8.3.5",
      "page": 924,
-     "quote": "Es ist verboten, an Bord Arbeiten durchzuführen, die die Verwendung von Feuer oder elektrischem Strom erfordern oder bei deren Ausführung Funken entstehen können.\nDies gilt nicht - für Festmacharbeiten, - in Betriebsräumen außerhalb des geschützten Bereichs oder des Bereichs der Ladung, wenn deren Türen und Öffnungen für die Dauer der Arbeiten geschlossen sind und das Schiff nicht beladen, gelöscht oder entgast wird",
+     "quote": "in Betriebsräumen außerhalb des geschützten Bereichs oder des Bereichs der Ladung, wenn deren Türen und Öffnungen für die Dauer der Arbeiten geschlossen sind und das Schiff nicht beladen, gelöscht oder entgast wird",
      "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=924"
     }
    ]
@@ -698,7 +653,7 @@
    },
    "right": "B",
    "choice": "B",
-   "reason": "Laut Tabelle A ist für UN 3106 die Ausrüstungsbezeichnung 'A' erforderlich. Die Regel 8.1.5.1 definiert 'A' als ein geeignetes umluftabhängiges Atemschutzgerät.",
+   "reason": "UN 3106 hat in Tabelle A den Ausrüstungscode PP, EX, A. Nach 8.1.5.1 muss bei Code A ein geeignetes umluftabhängiges Atemschutzgerät an Bord sein.",
    "proven": true,
    "rules": [
     {
