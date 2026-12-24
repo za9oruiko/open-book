@@ -5,7 +5,9 @@ the model.
 """
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
+from functools import cache
 from itertools import zip_longest
 
 import psycopg
@@ -29,6 +31,21 @@ UN = _listed(r"UN(?:[\s-]*(?:Nr|Nummern?))?|Stoffnummern?", r"\d{4}")
 GROUP = _listed(r"Verpackungsgruppen?|VG|PG", "I{1,3}", "[1-3]")
 MASS = re.compile(r"\d\s*(?:t|kg)\b")
 CAPITALS = re.compile(r"[A-ZÄÖÜ]{3,}")  # the tables print the names of substances this way
+# The start of a printed name, up to a comma or a small letter: "1,2-DICHLORETHYLEN", "DI-n-BUTYLAMIN".
+# "IN LÖSUNG" is none, and "NITROCELLULOSE MIT mindestens 25 Masse-% WASSER" ends before "MIT".
+NAME = re.compile(
+    r"\s*(?!(?:AUS|IN|OHNE)\s)((?:[a-z]{1,5}-)?[A-ZÄÖÜ\d](?:[^a-zäöüß,]|,(?=\S)|(?<=-)[a-z]{1,4}(?=-))*?)"
+    r"(?=,\s|(?:\s+MIT)?\s+[a-zäöüß]|,?\s*$)"
+)
+
+# Printed as a name in the tables, but in most questions these words mean something else.
+EVERYDAY = re.compile(
+    "abfälle|altverpackungen|desensibilisiert|druckluft|fabrikate|farbe|feuerlöscher|gefässe|gegenstände"
+    "|gelb|geräte|luft|papier|reste|rettungsmittel|sicherheitseinrichtungen|vorrichtungen|zellen"
+)
+
+# "Batterien in Ausrüstungen" does not ask for the equipment.
+EQUIPMENT = r"(?<!in )(?<!mit )(?<!als )(?<!hilfe-)ausrüstung|fluchtgerät|atemschutz|gasspürgerät|toximeter"
 
 # Words in a question that point to a column of table A. The first match wins.
 ASKED = [
@@ -38,7 +55,7 @@ ASKED = [
     (re.compile(r"gefahrzettel", re.I), "5"),
     (re.compile(r"sondervorschrift", re.I), "6"),
     (re.compile(r"lüft", re.I), "10"),
-    (re.compile(r"ausrüstung|fluchtgerät|atemschutz|gasspürgerät|toximeter", re.I), "9"),
+    (re.compile(EQUIPMENT, re.I), "9"),
     (re.compile(r"klassifizierungscode", re.I), "3b"),
     (re.compile(r"\bklasse\b", re.I), "3a"),
 ]
@@ -58,34 +75,83 @@ DETAILS = {
     "den Klassifizierungscode": lambda row: row.cells["3b"] and f"Klassifizierungscode {row.cells['3b']}",
     "die Benennung": lambda row: row.name,
 }
+# What tells several UN numbers with one name apart. There are four kinds of sulphuric acid. The name of
+# UN 2857 ends with "(UN 2672)", which would be a second number in the reply.
+NUMBER = {"die UN-Nummer": lambda row: f"UN {row.un} {re.sub(r' \(UN.*', '', row.name)}"}
 
 
 @dataclass(frozen=True)
 class Missing:
-    un: str
+    substance: str  # "UN 1170" or a name
     column: str
-    detail: str  # one of DETAILS
+    detail: str  # one of DETAILS or NUMBER
     choices: dict[str, list[str]]  # "Verpackungsgruppe II" -> what the table says for it
 
     @property
     def question(self) -> str:
-        what = COLUMNS["A"][self.column]
-        return f"UN {self.un} hat mehrere Einträge in Tabelle A. Für „{what}“ kommt es auf {self.detail} an."
+        said = f"{self.substance} hat mehrere Einträge in Tabelle A."
+        return f"{said} Für „{COLUMNS['A'][self.column]}“ kommt es auf {self.detail} an."
 
 
-def substances(db: psycopg.Connection, edition: str, question: str) -> list[Substance]:
-    numbers = re.findall(r"\d{4}", " ".join(UN.findall(question)))
+def _spelled(text: str) -> str:
+    """Without capitals, which also turn "ß" into "SS"."""
+    return plain(text).replace("ß", "ss")
+
+
+full_name = cache(_spelled)  # only for the names in the tables
+
+
+@cache
+def names(printed: str) -> frozenset[str]:
+    """What people call a substance: "ETHANOL (ETHYLALKOHOL) oder ETHANOL, LÖSUNG" has two names.
+
+    Collective entries end with "N.A.G." and have none.
+    """
+    if "N.A.G." in printed:
+        return frozenset()
+    parts = (NAME.match(part) for part in re.split(r"\s+oder\s+|\s\(|\)(?=[\s,]|$)", printed))
+    said = {_spelled(part[1]) for part in parts if part and CAPITALS.search(part[1])}
+    return frozenset(name for name in said if len(name) > 3 and not EVERYDAY.fullmatch(name))
+
+
+def called(question: str, printed: Iterable[tuple[str, str]]) -> dict[str, set[str]]:
+    """The substances a question calls by name, with their UN numbers.
+
+    "Schwefelsäure, rauchend" is one of them and not "Schwefelsäure" too: the longest name counts. One that
+    stands for more than twelve numbers is too general ("Munition").
+    """
+    said, known, found = _spelled(question), {}, {}
+    for un, text in printed:
+        for name in names(text) | {full_name(text)}:
+            if name in said:
+                known.setdefault(name, set()).add(un)
+    for name in sorted(known, key=len, reverse=True):
+        said, times = re.subn(rf"(?<![\w-]){re.escape(name)}s?(?![\w-])", " ", said)
+        if times and len(known[name]) <= 12:
+            found[name] = known[name]
+    return found
+
+
+def numbers(text: str) -> list[str]:
+    return re.findall(r"\d{4}", " ".join(UN.findall(text)))
+
+
+def substances(db: psycopg.Connection, edition: str, question: str, options: str = "") -> list[Substance]:
+    """The rows for the UN numbers in the text. Without a number, those for the names in the question, if it
+    asks for something in the tables."""
+    uns = numbers(f"{question}\n{options}")
+    if not uns and (column_asked(question) or "verpackungsgruppe" in question.lower()):
+        printed = db.execute("select distinct un, name from substance where edition = %s", [edition])
+        uns = [un for same in called(question, printed).values() for un in same]
     rows = db.execute(
         "select source, un, name, page, cells from substance where edition = %s and un = any(%s) order by id",
-        [edition, numbers],
+        [edition, uns],
     )
     return [Substance(*row) for row in rows]
 
 
 def column_asked(question: str) -> str | None:
-    # "BATTERIEN IN AUSRÜSTUNGEN" does not ask for the equipment.
-    words = question if question.isupper() else CAPITALS.sub("", question)
-    return next((column for pattern, column in ASKED if pattern.search(words)), None)
+    return next((column for pattern, column in ASKED if pattern.search(question)), None)
 
 
 def packing_groups(question: str) -> set[str]:
@@ -99,10 +165,16 @@ def packing_groups(question: str) -> set[str]:
 
 
 def fitting(question: str, rows: list[Substance]) -> list[Substance]:
-    """The rows of one UN number that agree with everything the question says about it."""
+    """The rows that agree with everything the question says.
+
+    A name decides if it is the full printed one. "Roherdöl" may mean each of the entries that begin with
+    "ROHERDÖL", and "CHLOR" each of two UN numbers.
+    """
     groups = packing_groups(question)
     words = set(re.findall(r"[\w.]*\w", question))
-    named = [row.name for row in rows if plain(row.name) in plain(question)]
+    one, said = len({row.un for row in rows}) == 1, _spelled(question)
+    named = {row.name for row in rows if full_name(row.name) in said}
+    named = {name for name in named if full_name(name) not in names(name) or one and name in question}
     for agrees in (
         lambda row: row.cells["4"] in groups,
         lambda row: row.cells["3b"] in words,
@@ -124,20 +196,26 @@ def related(question: str, rows: list[Substance]) -> list[str]:
 def missing(question: str, rows: list[Substance]) -> Missing | None:
     """The detail that decides between rows that disagree, or nothing."""
     column = column_asked(question)
-    if not column or len({row.un for row in rows}) != 1:
+    if not column or not rows:
         return None
+    substance, details = f"UN {rows[0].un}", DETAILS
+    if len({row.un for row in rows}) > 1:
+        by_name = called(question, ((row.un, row.name) for row in rows))
+        if numbers(question) or len(by_name) != 1:
+            return None  # several substances, not one with several numbers
+        substance, details = next(iter(by_name)).upper(), NUMBER
     rows = fitting(question, [row for row in rows if row.table == "A"])
     if len({row.cells[column] for row in rows}) < 2:
         return None
     gaps = []
-    for detail, of in DETAILS.items():
+    for detail, of in details.items():
         choices: dict[str, list[str]] = {}
         for row in rows:
             values = choices.setdefault(of(row), [])
             if row.cells[column] not in values:
                 values.append(row.cells[column])
         if len(choices) > 1 and all(choices) and COLUMNS["A"][column] not in detail:
-            gaps.append(Missing(rows[0].un, column, detail, choices))
+            gaps.append(Missing(substance, column, detail, choices))
     # If no detail settles it alone, the next question asks for the second one.
     settles = (gap for gap in gaps if all(len(values) == 1 for values in gap.choices.values()))
     return next(settles, gaps[0] if gaps else None)

@@ -36,8 +36,8 @@ def official(assistant: Assistant, question: Question, most: int = 24) -> list[P
     found = []
     with assistant.db.connection() as db:
         if "Tabelle" in question.source:
-            text = as_text(question)
-            found += details.as_passages(text, details.substances(db, assistant.edition, text))
+            rows = details.substances(db, assistant.edition, question.text, options(question))
+            found += details.as_passages(as_text(question), rows)
         for number in question.rules:
             ids = search.under(db, assistant.edition, [number], most + 1)
             if len(ids) <= most:

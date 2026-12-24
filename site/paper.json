@@ -1,7 +1,7 @@
 {
  "model": "Qwen3.5 4B, on a laptop",
  "pass": 25,
- "seconds": 46,
+ "seconds": 44,
  "answers": [
   {
    "text": "Wie lange unterliegt ein Schiff den Vorschriften des ADN?",
@@ -591,25 +591,25 @@
    },
    "right": "B",
    "choice": "B",
-   "reason": "Das Schiff befördert Stoffe (Schwefel, Natriumnitrat, Salpetersäure), für die in Tabelle A keine Freistellungsmengen angegeben sind. Daher gelten die allgemeinen Vorschriften, die ein Zulassungszeugnis erfordern.",
+   "reason": "Das Schiff befördert Stoffe der Klasse 4.1 (Schwefel) und Klasse 8 (Salpetersäure), für die in Tabelle A keine Freistellungsmengen angegeben sind. Daher gelten die allgemeinen Vorschriften für die Beförderung von gefährlichen Gütern, die ein Zulassungszeugnis erfordern.",
    "proven": true,
    "rules": [
     {
      "rule": "3.2.1 Tabelle A UN 1498",
      "page": 410,
-     "quote": "NATRIUMNITRAT. Klasse: 5.1; Klassifizierungscode: O2; Verpackungsgruppe: III; Gefahrzettel: 5.1; Begrenzte Mengen: 5 kg; Freigestellte Mengen: E1; Beförderung zugelassen: B; Ausrüstung erforderlich: PP; Maßnahmen während des Ladens, Löschens und Beförderns: CO02, LO04; Anzahl der Kegel/Lichter: 0; Bemerkungen: CO02 und LO04 gelten nur, wenn der Stoff in loser Schüttung oder unverpackt befördert wird",
+     "quote": "NATRIUMNITRAT. Klasse: 5.1; Klassifizierungscode: O2; Verpackungsgruppe: III; Gefahrzettel: 5.1; Begrenzte Mengen: 5 kg; Freigestellte Mengen: E1; Beförderung zugelassen: B; Ausrüstung erforderlich: PP; Maßnahmen während des Ladens, Löschens und Beförderns: CO02, LO04; Anzahl der Kegel/Lichter: 0; Bemerkungen: CO02 und LO04 gelten nur, wenn der Stoff in loser Schüttung oder unverpackt befördert wird.",
      "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=410"
     },
     {
      "rule": "3.2.1 Tabelle A UN 2448",
      "page": 443,
-     "quote": "SCHWEFEL, GESCHMOLZEN. Klasse: 4.1; Klassifizierungscode: F3; Verpackungsgruppe: III; Gefahrzettel: 4.1; Sondervorschriften: 538; Begrenzte Mengen: 0; Freigestellte Mengen: E0; Beförderung zugelassen: T; Ausrüstung erforderlich: PP; Anzahl der Kegel/Lichter: 0",
+     "quote": "SCHWEFEL, GESCHMOLZEN. Klasse: 4.1; Klassifizierungscode: F3; Verpackungsgruppe: III; Gefahrzettel: 4.1; Sondervorschriften: 538; Begrenzte Mengen: 0; Freigestellte Mengen: E0; Beförderung zugelassen: T; Ausrüstung erforderlich: PP; Anzahl der Kegel/Lichter: 0.",
      "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=443"
     },
     {
      "rule": "3.2.1 Tabelle A UN 2031, Zeile 1 von 3",
      "page": 433,
-     "quote": "SALPETERSÄURE, andere als rotrauchende, mit mehr als 70 % Säure. Klasse: 8; Klassifizierungscode: CO1; Verpackungsgruppe: I; Gefahrzettel: 8+5.1; Begrenzte Mengen: 0; Freigestellte Mengen: E0; Beförderung zugelassen: T; Ausrüstung erforderlich: PP, EP; Anzahl der Kegel/Lichter: 0",
+     "quote": "SALPETERSÄURE, andere als rotrauchende, mit mehr als 70 % Säure. Klasse: 8; Klassifizierungscode: CO1; Verpackungsgruppe: I; Gefahrzettel: 8+5.1; Begrenzte Mengen: 0; Freigestellte Mengen: E0; Beförderung zugelassen: T; Ausrüstung erforderlich: PP, EP; Anzahl der Kegel/Lichter: 0.",
      "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=433"
     }
    ]
@@ -698,7 +698,7 @@
     {
      "rule": "3.2.1 Tabelle A UN 3106",
      "page": 475,
-     "quote": "ORGANISCHES PEROXID TYP D, FEST. Klasse: 5.2; Klassifizierungscode: P1; Gefahrzettel: 5.2; Sondervorschriften: 122 274; Begrenzte Mengen: 500 g; Freigestellte Mengen: E0; Ausrüstung erforderlich: PP, EX, A; Lüftung: VE01; Anzahl der Kegel/Lichter: 0",
+     "quote": "ORGANISCHES PEROXID TYP D, FEST. Klasse: 5.2; Klassifizierungscode: P1; Gefahrzettel: 5.2; Sondervorschriften: 122 274; Begrenzte Mengen: 500 g; Freigestellte Mengen: E0; Ausrüstung erforderlich: PP, EX, A; Lüftung: VE01; Anzahl der Kegel/Lichter: 0.",
      "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=475"
     },
     {

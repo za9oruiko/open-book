@@ -53,6 +53,11 @@ class Passage:
     def label(self) -> str:
         return f"{self.number} {self.entry}".strip()
 
+    @property
+    def is_table_row(self) -> bool:
+        """Written out by `details`. It has no place among the stored passages, so its id is negative."""
+        return self.id < 0
+
 
 def by_words(db: psycopg.Connection, edition: str, question: str, pool: int = 50) -> list[int]:
     rows = db.execute(BY_WORDS, {"question": question, "edition": edition, "pool": pool})

@@ -22,6 +22,32 @@ def test_asks_for_the_name_when_there_is_no_packing_group():
     assert gap.choices == {"PRÜFGAS, rein": ["0"], "PRÜFGAS, verdünnt": ["120 ml"]}
 
 
+ACID = [
+    row("9011", "PRÜFSÄURE", "I", "0"),
+    row("9012", "PRÜFSÄURE, verdünnt", "II", "1 L"),
+    row("9012", "PRÜFSÄURE, verdünnt", "III", "5 L"),
+]
+
+
+def test_asks_for_the_number_when_a_name_has_several():
+    gap = details.missing("Welche begrenzte Menge gilt für Prüfsäure?", ACID)
+    assert gap.question.startswith("PRÜFSÄURE hat mehrere Einträge") and gap.detail == "die UN-Nummer"
+    assert gap.choices == {"UN 9011 PRÜFSÄURE": ["0"], "UN 9012 PRÜFSÄURE, verdünnt": ["1 L", "5 L"]}
+
+
+def test_a_name_copied_from_the_table_leaves_only_its_own_rows():
+    fog = [row(un, "NEBEL, giftig", "I", un) for un in ("9013", "9014")]
+    gap = details.missing(
+        "Welche begrenzte Menge gilt für Nebel, giftig?", [row("9013", "NEBEL", "I", "0"), *fog]
+    )
+    assert gap.choices == {"UN 9013 NEBEL, giftig": ["9013"], "UN 9014 NEBEL, giftig": ["9014"]}
+
+
+@pytest.mark.parametrize("both", ["UN 9011 und UN 9012", "Prüfsäure und Testöl"])
+def test_two_substances_are_no_reason_to_ask(both):
+    assert details.missing(f"Welche begrenzte Menge gilt für {both}?", [*ACID, *of("9001")]) is None
+
+
 @pytest.mark.parametrize(
     "question",
     [
@@ -47,39 +73,82 @@ WORDS = {
 }
 
 
-def settle(question: str, rows: list, asked: frozenset = frozenset()) -> None:
-    """Takes every choice in turn and asks again, until nothing is missing."""
-    gap = details.missing(question, rows)
-    if not gap:
-        return
-    assert gap.detail not in asked, question
-    for choice, values in gap.choices.items():
-        again = f"{question} {choice}"
-        assert {row.cells[gap.column] for row in details.fitting(again, rows)} == set(values), again
-        settle(again, rows, asked | {gap.detail})
+def values(question: str, column: str, rows: list) -> set[str]:
+    rows = [row for row in rows if row.table == "A"]
+    return {row.cells[column] for row in details.fitting(question, rows)}
 
 
-def test_every_substance_and_every_column(substances):
-    """All of table A: it asks in exactly the cases where the rows of one UN number disagree, and
-    whatever a person answers, it does not ask for the same thing twice."""
+@pytest.fixture(scope="module")
+def look_up(substances):
+    """The rows for a question, found the way the assistant finds them, only without a database."""
     by_un: dict[str, list] = {}
     for found in substances[0]:
-        if found.table == "A":
-            by_un.setdefault(found.un, []).append(found)
+        by_un.setdefault(found.un, []).append(found)
+    printed = {(found.un, found.name) for found in substances[0]}
+
+    def rows(question: str) -> list:
+        uns = details.numbers(question) or set().union(*details.called(question, printed).values())
+        return [found for un in dict.fromkeys(uns) for found in by_un[un]]
+
+    return rows
+
+
+def settle(question: str, column: str, look_up, asked: frozenset = frozenset()) -> None:
+    """Takes every choice in turn and asks again, until the table has one value for the question."""
+    rows = look_up(question)
+    gap = details.missing(question, rows)
+    if not gap:
+        assert len(values(question, column, rows)) == 1, question
+        return
+    assert gap.detail not in asked, question
+    for choice, expected in gap.choices.items():
+        again = f"{question} {choice}"  # as the page does it
+        assert values(again, column, look_up(again)) == set(expected), again
+        settle(again, column, look_up, asked | {gap.detail})
+
+
+def play(name: str, look_up) -> tuple[int, list[str]]:
+    """Every column for one substance: it asks in exactly the cases where the rows disagree, and whatever
+    a person answers, it does not ask for the same thing twice. Counts the questions back, and names the
+    columns where the rows disagree and it stays silent."""
     asked, silent = 0, []
-    for un, rows in by_un.items():
-        for column, words in WORDS.items():
-            question = f"{words} UN {un}?"
-            gap = details.missing(question, rows)
-            disagree = len({r.cells[column] for r in rows}) > 1
-            if disagree and not gap:
-                silent.append((un, column))
-            assert disagree or not gap, question
-            asked += bool(gap)
-            settle(question, rows)
-    assert (len(by_un), asked) == (2354, 925)
+    rows = look_up(f"Welche Klasse hat {name}?")
+    for column, words in WORDS.items():
+        question = f"{words} {name}?"
+        gap = details.missing(question, rows)
+        disagree = len({row.cells[column] for row in rows if row.table == "A"}) > 1
+        assert disagree or not gap, question
+        if gap:
+            asked += 1
+            settle(question, column, look_up)
+        elif disagree:
+            silent.append(column)
+    return asked, silent
+
+
+def test_every_substance_and_every_column(substances, look_up):
+    numbers = {row.un for row in substances[0] if row.table == "A"}
+    played = {un: play(f"UN {un}", look_up) for un in numbers}
+    assert (len(played), sum(asked for asked, _ in played.values())) == (2354, 925)
     # Nine gas cartridges with the same name and nine codes: only the code tells them apart.
-    assert silent == [("2037", "3b")]
+    assert {un: silent for un, (_, silent) in played.items() if silent} == {"2037": ["3b"]}
+
+
+def test_every_name_and_every_column(substances, look_up):
+    """The same for people who say "Schwefelsäure" and not "UN 1830"."""
+    numbers: dict[str, set[str]] = {}
+    for found in substances[0]:
+        for name in details.names(found.name):
+            numbers.setdefault(name, set()).add(found.un)
+    general = {name for name, uns in numbers.items() if len(uns) > 12}
+    assert general == {"geschosse", "munition", "patronen für waffen", "radioaktive stoffe", "raketen"}
+    for name, uns in numbers.items():
+        rows = look_up(f"Welche Klasse hat {name}?")
+        assert {row.un for row in rows} == (set() if name in general else uns), name
+    played = {name: play(name, look_up) for name in numbers.keys() - general}
+    assert (len(played), sum(asked for asked, _ in played.values())) == (1661, 1427)
+    silent = {name: silent for name, (_, silent) in played.items() if silent}
+    assert silent == {"gaspatronen": ["3b"]}  # UN 2037 again
 
 
 def test_a_long_entry_does_not_crowd_out_the_others():
@@ -91,6 +160,64 @@ def test_a_long_entry_does_not_crowd_out_the_others():
         "UN 9010, Zeile 2 von 20",
     ]
     assert len(found) == 12
+
+
+@pytest.mark.parametrize(
+    ("printed", "names"),
+    [
+        ("ETHANOL (ETHYLALKOHOL) oder ETHANOL, LÖSUNG (ETHYLALKOHOL, LÖSUNG)", {"ethanol", "ethylalkohol"}),
+        ("SCHWEFELSÄURE mit mehr als 51 % Säure", {"schwefelsäure"}),
+        ("1,2-DICHLORETHYLEN", {"1,2-dichlorethylen"}),
+        ("DI-n-BUTYLAMIN", {"di-n-butylamin"}),
+        ("EISEN(III)CHLORID, WASSERFREI", {"eisen(iii)chlorid"}),
+        ("PHOSPHOR, WEISS oder GELB, UNTER WASSER oder IN LÖSUNG", {"phosphor"}),
+        ("NITROCELLULOSE MIT mindestens 25 Masse-% WASSER", {"nitrocellulose"}),
+        ("FARBE (einschließlich Farbe und Lack) oder FARBZUBEHÖRSTOFFE", {"farbzubehörstoffe"}),
+        ("KOHLENWASSERSTOFFE, FLÜSSIG, N.A.G.", set()),
+    ],
+)
+def test_the_names_people_use_for_a_printed_name(printed, names):
+    assert details.names(printed) == names
+
+
+PRINTED = [
+    ("1035", "ETHAN"),
+    ("1170", "ETHANOL (ETHYLALKOHOL)"),
+    ("1830", "SCHWEFELSÄURE mit mehr als 51 % Säure"),
+    ("1831", "SCHWEFELSÄURE, RAUCHEND"),
+    ("1361", "KOHLE oder RUSS, tierischen oder pflanzlichen Ursprungs"),
+]
+
+
+@pytest.mark.parametrize(
+    ("said", "numbers"),
+    [
+        ("Ethanol", {"1170"}),
+        ("Ethan und Ethanol", {"1035", "1170"}),
+        ("Schwefelsäure", {"1830", "1831"}),
+        ("Schwefelsäure, rauchend", {"1831"}),
+        ("des Ethylalkohols", {"1170"}),
+        ("Ruß", {"1361"}),  # capitals have no ß
+        ("Ethanolgemische", set()),
+    ],
+)
+def test_the_longest_name_counts(said, numbers):
+    assert set().union(*details.called(said, PRINTED).values()) == numbers
+
+
+@pytest.mark.parametrize(
+    ("question", "numbers"),
+    [
+        ("Welche begrenzte Menge gilt für Testöl?", {"9001"}),
+        ("Welche Verpackungsgruppe hat das Prüfgas?", {"9002"}),
+        ("Welche Klasse haben Testöl und Prüfgas?", {"9001", "9002"}),
+        ("Welche Klasse hat UN 9003, anders als Testöl?", {"9003"}),  # a number counts more than a name
+        ("Welche Klasse hat Testölfarbe?", set()),
+        ("Wie wird Testöl gestaut?", set()),  # not a question about the table
+    ],
+)
+def test_a_substance_is_found_by_its_name(db, question, numbers):
+    assert {row.un for row in details.substances(db, "Test", question)} == numbers
 
 
 @pytest.mark.parametrize("group", ["VG III", "Verpackungsgruppe: III", "VG 3", "pg iii"])
@@ -146,6 +273,9 @@ def test_a_question_in_capitals_is_read_too():
     assert details.column_asked("WIE VIELE KEGEL BRAUCHT UN 9001?") == "12"
 
 
-def test_the_name_of_a_substance_does_not_say_what_is_asked():
-    asked = "Zu welcher Klasse gehört UN 3481, LITHIUM-IONEN-BATTERIEN IN AUSRÜSTUNGEN?"
-    assert details.column_asked(asked) == "3a"
+def test_the_name_of_a_substance_does_not_say_what_is_asked(substances):
+    """Batteries in equipment do not ask for the equipment."""
+    printed = {row.name for row in substances[0]}
+    looks_like_a_question = {name for name in printed if details.column_asked(name)}
+    looks_like_a_question |= {n for name in printed for n in details.names(name) if details.column_asked(n)}
+    assert not looks_like_a_question

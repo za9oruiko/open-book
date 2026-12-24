@@ -114,6 +114,28 @@ def test_the_reader_sees_paragraphs_and_not_passage_numbers(model, said, seen):
     assert result.fields["reason"] == seen
 
 
+@pytest.mark.parametrize(
+    ("quote", "real"),
+    [
+        ("TESTÖL. Klasse: 3; ... Begrenzte Mengen: 5 L; ...", True),
+        ("Klasse: 3; … Begrenzte Mengen: 5 L", True),
+        ("TESTÖL. Klasse: 3; ... Begrenzte Mengen: 1 L", False),  # one cell is wrong
+        ("TESTÖL. ... Begrenzte Mengen: 5 Liter", False),
+        ("TESTÖL. ... Verpackungsgruppe: ... 5 L", False),  # the value of another cell
+        ("Verpackungsgruppe: ... Begrenzte Mengen: 5 L", False),  # half a cell is left out
+        ("Klasse: 3; ...", False),  # too short to prove anything
+        ("....................", False),
+    ],
+)
+def test_cells_may_be_left_out_and_the_whole_row_is_shown(model, quote, real):
+    body = "TESTÖL. Klasse: 3; Verpackungsgruppe: III; Gefahrzettel: 3; Begrenzte Mengen: 5 L."
+    row = replace(SMOKING, id=-1, number="3.2.1 Tabelle A", entry="UN 9001", body=body)
+    said = changed(quote=quote)
+    result = answer.with_proof(model(said, said), "Menge?", [row], Usage(), exam=True)
+    assert result.proven is real
+    assert [proof.quote for proof in result.proofs] == [body if real else quote]
+
+
 def test_a_correct_answer_needs_one_call(model):
     prepared, usage = model(GOOD), Usage()
     result = answer.with_proof(prepared, "Darf man rauchen?", [SMOKING], usage, exam=True)

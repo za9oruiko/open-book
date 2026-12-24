@@ -62,13 +62,13 @@ def test_an_answer_shows_its_proof(page):
 def test_a_missing_detail_is_one_click_away(page):
     quote = {"passage": 1, "quote": "Begrenzte Mengen: 5 L"}
     view = page(ANSWER | {"reason": "Siehe Tabelle A.", "rules": [quote], "answer": "5 Liter."})
-    text = ask(view, "Welche begrenzte Menge gilt für UN 9001?")
+    text = ask(view, "Welche begrenzte Menge gilt für Testöl?")
     assert "One detail is missing" in text and "1 L" in text
     view.get_by_role("button", name="Verpackungsgruppe III 5 L").click()
     view.get_by_text("5 Liter.").wait_for()
     text = view.locator("#answer").inner_text()
     assert "UN 9001, Zeile 2 von 2" in text and "table row, written out as text" in text
-    assert view.get_by_label("Question").input_value().endswith("UN 9001? Verpackungsgruppe III")
+    assert view.get_by_label("Question").input_value().endswith("Testöl? Verpackungsgruppe III")
 
 
 def test_text_from_the_model_is_never_run_as_code(page):

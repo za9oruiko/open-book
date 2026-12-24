@@ -30,11 +30,11 @@ class Assistant:
     edition: str
 
     def look_up(self, question: str, options: str = "") -> list[Passage]:
-        """Table rows for UN numbers, rules that these and the question refer to, then the search."""
+        """Table rows for the substances, rules that these and the question refer to, then the search."""
         text = f"{question}\n{options}".strip()
         vector = self.embedder.queries([text])[0]
         with self.db.connection() as db:
-            rows = details.substances(db, self.edition, text)
+            rows = details.substances(db, self.edition, question, options)
             found = details.as_passages(text, rows)
             ids = search.under(db, self.edition, search.RULE.findall(text)[:8], 1)
             ids += search.under(db, self.edition, details.related(question, rows), 3)

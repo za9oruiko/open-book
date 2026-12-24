@@ -113,7 +113,7 @@ def with_proof(
             {"role": "user", "content": "\n".join(problems) + "\nCorrect this and answer again in full."},
         ]
     proofs = [
-        Proof(source.label, source.page, check.find(quote, source.body) or quote)
+        Proof(source.label, source.page, check.proof(quote, source) or quote)
         for source, quote in ((passages[n - 1], quote) for n, quote in cited if 1 <= n <= len(passages))
     ]
     fields |= {field: named(fields[field], passages) for field in ("reason", "answer") if field in fields}
