@@ -10,8 +10,10 @@ import psycopg
 RULE = re.compile(r"(?<![\d.])\d\.\d{1,2}(?:\.\d{1,3})*(?![\d.]*\d)")
 # What follows a number that is an amount and not a name.
 OF = (
-    r"\s*(?:[°%]|(?:k?g|t|m?l|[ckm]?m[²³23]?|bar|k?Pa)\b|Tonne|Liter|Kilo|Gramm|Meter|Grad|Stunde|Minute|Tage?n?\b"
-    r"|Versandst|Stück|F[aä]ss|Kanister|Kiste|S[aä]ck|Palette|Flasche|Container|Person)"
+    r"\s*(?:[°%]|(?:k?g|t|m?l|[ckm]?m[²³23]?|bar|k?Pa)\b|Tonne|Liter|Kilo|Gramm|Meter|Grad"
+    r"|Stunde|Minute|(?:Tag|Monat|Jahr)(?:en?)?\b|Wochen?\b|(?:leere|volle)[nr]?\b"
+    r"|\w*(?i:stück(?:en?)?|fass|fässern?|kanistern?|kisten?|sack|säcken?|paletten?|flaschen?|containern?"
+    r"|ibc|personen)\b)"
 )
 
 BY_WORDS = """

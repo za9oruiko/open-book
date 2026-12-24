@@ -13,6 +13,7 @@ export function proof({ rule, quote, page, link }) {
   const source = element("a", `page ${page} of the official PDF`);
   source.href = link;
   caption.append(element("span", rule, "plate"), source);
+  if (rule.includes("Tabelle")) caption.append(element("span", "table row, written out as text"));
   box.append(caption);
   if (quote) box.append(element("blockquote", quote));
   return box;

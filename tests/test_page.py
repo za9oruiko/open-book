@@ -54,6 +54,7 @@ def test_an_answer_shows_its_proof(page):
     text = ask(view, "Darf man an Bord rauchen?")
     assert ANSWER["answer"] in text and "7.1.2" in text
     assert "Das Rauchen an Bord ist verboten" in view.locator("blockquote").inner_text()
+    assert "table row" not in text
     assert view.get_by_role("link", name="page 11").get_attribute("href").endswith("#page=11")
     assert view.problems == []
 
@@ -65,7 +66,8 @@ def test_a_missing_detail_is_one_click_away(page):
     assert "One detail is missing" in text and "1 L" in text
     view.get_by_role("button", name="Verpackungsgruppe III 5 L").click()
     view.get_by_text("5 Liter.").wait_for()
-    assert "UN 9001, Zeile 2 von 2" in view.locator("#answer").inner_text()
+    text = view.locator("#answer").inner_text()
+    assert "UN 9001, Zeile 2 von 2" in text and "table row, written out as text" in text
     assert view.get_by_label("Question").input_value().endswith("UN 9001? Verpackungsgruppe III")
 
 

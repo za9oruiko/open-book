@@ -134,6 +134,8 @@ def test_two_packing_groups_leave_the_question_open():
         ("Gilt das für UN 9001 und für 9002 Kegel?", {"9001", "9002"}),
         ("UN 9001 und 9002 kg Sand im Jahr 9003", {"9001"}),
         ("UN 9001, 9002 Liter oder 9003 Fässer", {"9001"}),
+        ("UN 9001 in 9002 IBC und UN 9003 und 9002 leere Kanister", {"9001", "9003"}),
+        ("UN 9001 und 9002 Gasflaschen oder 9003 Stahlfässern", {"9001"}),
     ],
 )
 def test_every_un_number_in_a_question_is_found(db, question, numbers):

@@ -1,10 +1,10 @@
 # open-book
 
-An assistant for the ADN, the rules for carrying dangerous goods on the Danube, the Rhine and other inland waterways. Every answer names its paragraph and quotes it word for word. Without that proof it gives no answer, and a person decides.
+An assistant for the ADN, the rules for carrying dangerous goods on the Danube, the Rhine and other inland waterways. Every answer comes with its proof: the paragraph, quoted word for word, or the row of the substance table. Without proof it gives no answer, and a person decides.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/demo-dark.png">
-  <img src="docs/demo-light.png" alt="Two states of the page. Asked for the limited quantity of UN 1170, the assistant asks back for the packing group. One click later it answers with one litre and quotes row 1 of 2 of table A, page 395.">
+  <img src="docs/demo-light.png" alt="Two states of the page. Asked for the limited quantity of UN 1170, the assistant asks back for the packing group. One click later it answers with one litre and shows row 1 of 2 of table A, page 395, as proof.">
 </picture>
 
 How good is it? Whoever commands a vessel with dangerous goods [has to pass an official exam](https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=840), and [may keep the rule book open](https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=920) while doing it. The question catalogue is public and gives the right answers, so the assistant sits the same exam.
@@ -17,11 +17,12 @@ How good is it? Whoever commands a vessel with dangerous goods [has to pass an o
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | qwen3.5-4b | 1 of 2 | 40 of 59 (68%) | 35 of 40 (88%) | 34 of 37 (92%) | 48 | $0.00 |
 
-This is a trial with a small free model on a laptop, Qwen3.5 with 4 billion parameters. It sat one paper for dry cargo and one for tank vessels, drawn by the official rule, 59 different questions in all. A paper has 30 questions, and 25 right answers pass it.
+This is a trial with a small free model on a laptop, Qwen3.5 with 4 billion parameters (`Q4_K_M`, llama.cpp b13678, temperature 0). It sat one paper for dry cargo and one for tank vessels, drawn by the official rule, 59 different questions in all. A paper has 30 questions, and 25 right answers pass it.
 
 - **With the rules open it passes one of the two.** It gets 27 right for dry cargo and 23 for tank vessels. From memory it fails both, with 18 and 20.
-- **The last column shows what a perfect search would bring.** The model gets the paragraph that the catalogue names, which is possible for 46 of the questions. On these 46 it gets 42 right this way, 38 with the search and 25 from memory.
-- **59 questions are a small sample.** The true share with the search lies between 74% and 92% (95% interval).
+- **In daily use it would say less.** The exam counts every letter. A user only sees an answer whose quotes were found in the rules. That leaves 35 of the 50 right ones, 21 for dry cargo and 14 for tank vessels. The rest goes to a person.
+- **The last column skips the search.** The model gets the paragraph that the catalogue names, which is possible for 46 of the questions. On these 46 it gets 42 right this way, 38 with the search and 25 from memory.
+- **59 questions are a small sample.** The true share with the search lies between 73% and 92% (95% interval).
 
 [The paper for dry cargo](https://13i4notbih-rgb.github.io/open-book/) can be read question by question, wrong answers included.
 
@@ -40,13 +41,13 @@ flowchart LR
 
 **The rules are cut where the law cuts them.** Each numbered paragraph is one passage, each definition and each special provision too. Only the ones over 1,500 characters are split, if possible between two sentences. With the same room for text, the search finds the right paragraph for 84% of 428 exam questions. The usual way, pieces of 1,000 characters, finds it for 78%. And only a passage that is a paragraph can be cited as one.
 
-**Nothing gets lost on the way in.** Tests compare the text with the official PDFs: no letter is missing or read twice, and every line of the rules ends up in a paragraph, a title or a table. The file stores "≤" as a code without a meaning, and it still arrives as "≤". 10⁶ does not turn into 106. A footnote moves from the foot of the page to the paragraph it belongs to.
+**Nothing gets lost on the way in.** Tests compare the text with the official PDFs. No letter is missing or read twice. Outside the tables of substances, every line with content ends up in a paragraph or a title, except one heading whose only paragraph is deleted. The file stores "≤" as a code without a meaning, and it still arrives as "≤". 10⁶ does not turn into 106. A footnote moves from the foot of the page to the paragraph it belongs to.
 
 **Table rows are looked up, not searched.** Two tables with 3,624 rows hold the numbers for each substance. When a question names a UN number (101 exam questions do), the assistant takes the rows that fit it, up to twelve, and hands them to the model in words, not as a grid. The table also names the paragraph that explains a column. If the question is about the blue cones, for example, 7.1.5 comes along.
 
 **It asks back, and the model has no say in it.** "What is the limited quantity for UN 1170?" has two answers, 1 L or 5 L, depending on the packing group. The code compares the rows of table A and asks for the detail that tells them apart. A test goes through all 2,354 substances and nine columns. In 926 cases the rows disagree. In 925 of them it asks, and every possible reply leads to an answer. The last one is nine gas cartridges that differ only in the code the question asks for.
 
-**The model cannot invent a source.** It points at a passage and quotes it. The code looks the quote up, word for word and in one piece, and adds paragraph and page. What the page shows as a quote is the text of the rules, not what the model typed. A paragraph number that the model was never shown counts as a mistake too. The model gets one chance to correct itself. After that nothing of the answer is shown, only the closest paragraphs.
+**The model cannot invent a source.** It points at a passage and quotes it. The code looks the quote up there, in one piece. Only spaces, capitals and the kind of dash or quotation mark may differ. Then it adds paragraph and page. What the page shows is the text of the rules, not what the model typed. A table row has no sentence to quote, so the program writes its cells out as text and the page says so. A paragraph number that the model was never shown counts as a mistake too. The model gets one chance to correct itself. After that nothing of the answer is shown, only the closest paragraphs.
 
 ## Try it
 
@@ -90,6 +91,7 @@ Search by words is BM25 in plain SQL. Search by meaning uses multilingual-e5-sma
 - **A right letter is not a right reason.** The exam is multiple choice. That is why the table also shows how many answers came with a checked quote. The check proves that the quote is real, not that it settles the question. Five of the 40 answers with proof are wrong.
 - **The exam uses the words of the rules, people do not.** "Darf man an Bord rauchen?" finds the ban on smoking. "Darf an Deck geraucht werden, wenn gefährliche Güter an Bord sind?" misses it, and the page shows the closest paragraphs instead of an answer.
 - **It reads text only.** 29 questions come with a picture, almost always a danger label, and the assistant does not see it. Drawings, charts and small tables inside a paragraph arrive as loose words. One "≥", on page 64, is printed as an underlined ">" and is read as ">".
+- **Substances are found by UN number, not by name.** "UN 1203" brings its table rows, "Benzin" does not. The alphabetical list of names in the rules is not used.
 - **It asks back for table A only.** Table C, for tank vessels, often has more than one row per substance too. There the model gets the rows and has to say what the answer depends on.
 - **German only.** Rules, questions and search are in German.
 - **The 2025 edition.** The database can hold several editions side by side, but only this one has been tested.

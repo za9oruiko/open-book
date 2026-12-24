@@ -103,6 +103,7 @@ def test_the_quote_that_is_shown_comes_from_the_rules(model):
         ("Passage 7.1.2 gilt, Passage 12 nicht.", "Passage 7.1.2 gilt, Passage 12 nicht."),
         ("Nach Passage 1 und 2.500 kg", "Nach Passage 7.1.1 und 2.500 kg"),
         ("Nach Passage 1 und 2 Stunden", "Nach Passage 7.1.1 und 2 Stunden"),
+        ("Nach Passage 1, 3 Jahre", "Nach Passage 7.1.1, 3 Jahre"),
         ("Nach Passage 1, 3 und 12,5 m Abstand", "Nach Passage 7.1.1, 7.1.3 und 12,5 m Abstand"),
         ("Passage 0 gibt es nicht.", "Passage 0 gibt es nicht."),
     ],

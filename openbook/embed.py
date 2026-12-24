@@ -8,6 +8,8 @@ from tokenizers import Tokenizer, Truncation
 
 from openbook import sources
 
+onnxruntime.disable_telemetry_events()  # the library's own usage reports stay off
+
 
 class Embedder:
     """multilingual-e5-small. It wants to know whether a text is a question or a passage."""
