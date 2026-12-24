@@ -90,12 +90,33 @@ def test_a_long_entry_does_not_crowd_out_the_others():
         "UN 9003",
         "UN 9010, Zeile 2 von 20",
     ]
-    assert len(found) == 8
+    assert len(found) == 12
 
 
-def test_only_rows_that_fit_the_question_are_shown():
-    [found] = details.as_passages("UN 9001, VG III", of("9001"))
+@pytest.mark.parametrize("group", ["VG III", "Verpackungsgruppe: III", "VG 3", "pg iii"])
+def test_only_rows_that_fit_the_question_are_shown(group):
+    [found] = details.as_passages(f"UN 9001, {group}", of("9001"))
     assert found.entry == "UN 9001, Zeile 2 von 2" and "5 L" in found.body
+
+
+def test_two_packing_groups_leave_the_question_open():
+    assert details.missing("Welche begrenzte Menge gilt für UN 9001, VG II oder III?", of("9001"))
+
+
+@pytest.mark.parametrize(
+    ("question", "numbers"),
+    [
+        ("Wie viele Kegel braucht UN 9001 und 9002?", {"9001", "9002"}),
+        ("UN9001/9003, un-nr. 9002", {"9001", "9002", "9003"}),
+        ("UN 9001 und 9002 kg Sand im Jahr 9003", {"9001"}),
+    ],
+)
+def test_every_un_number_in_a_question_is_found(db, question, numbers):
+    assert {row.un for row in details.substances(db, "Test", question)} == numbers
+
+
+def test_a_question_in_capitals_is_read_too():
+    assert details.column_asked("WIE VIELE KEGEL BRAUCHT UN 9001?") == "12"
 
 
 def test_the_name_of_a_substance_does_not_say_what_is_asked():

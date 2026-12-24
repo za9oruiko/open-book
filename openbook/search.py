@@ -6,7 +6,9 @@ from dataclasses import dataclass
 import numpy
 import psycopg
 
-RULE = re.compile(r"(?<![\d.])\d(?:\.\d+)+(?![\d.]*\d)")  # a rule number in running text
+# A rule number in running text: 7.1.4.1, but not the amount 3.000 and not the date 1.1.2025.
+RULE = re.compile(r"(?<![\d.])\d\.\d{1,2}(?:\.\d{1,3})*(?![\d.]*\d)")
+
 BY_WORDS = """
 with query as (
     select distinct unnest(tsvector_to_array(to_tsvector('german', %(question)s))) as lexeme

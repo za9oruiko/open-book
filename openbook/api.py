@@ -20,11 +20,12 @@ POLICY = "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancesto
 
 
 def one_line(text: object) -> object:
-    return re.sub(r"[\s\0]+", " ", text).strip() if isinstance(text, str) else text
+    """Also without the characters that PostgreSQL refuses."""
+    return re.sub(r"[\s\0\ud800-\udfff]+", " ", text).strip() if isinstance(text, str) else text
 
 
 class Question(BaseModel):
-    question: Annotated[str, BeforeValidator(one_line), Field(min_length=5, max_length=1000)]
+    question: Annotated[str, BeforeValidator(one_line), Field(min_length=5, max_length=2000)]
 
 
 def start() -> tuple[Assistant, Model | None]:

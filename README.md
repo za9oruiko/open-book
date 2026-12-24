@@ -19,7 +19,7 @@ flowchart LR
     C -->|no, twice| P[A person decides]
 ```
 
-**The rules are cut where the law cuts them.** Each numbered paragraph is one passage, each definition and each special provision too. Only the ones over 1,500 characters are split, if possible between two sentences. With the same room for text, the search finds the right paragraph for 84% of the exam questions. The usual way, pieces of 1,000 characters, finds it for 79% at best. And only a passage that is a paragraph can be cited as one.
+**The rules are cut where the law cuts them.** Each numbered paragraph is one passage, each definition and each special provision too. Only the ones over 1,500 characters are split, if possible between two sentences. With the same room for text, the search finds the right paragraph for 84% of the exam questions. The usual way, pieces of 1,000 characters, finds it for 78%. And only a passage that is a paragraph can be cited as one.
 
 **Nothing gets lost on the way in.** Tests compare the text with the official PDFs: no letter is missing or read twice, and every line of the rules ends up in a paragraph, a title or a table. The file stores "≤" as a code without a meaning, and it still arrives as "≤". 10⁶ does not turn into 106. A footnote moves from the foot of the page to the paragraph it belongs to.
 
@@ -27,7 +27,7 @@ flowchart LR
 
 **It asks back, and the model has no say in it.** "What is the limited quantity for UN 1170?" has two answers, 1 L or 5 L, depending on the packing group. The code compares the rows of table A and asks for the detail that tells them apart. A test goes through all 2,354 substances and nine columns. In 926 cases the rows disagree. In 925 of them it asks, and every possible reply leads to an answer. The last one is nine gas cartridges that differ only in the code the question asks for.
 
-**The model cannot invent a source.** It points at a passage and quotes it. The code looks the quote up, word for word and in one piece, and adds paragraph and page. What the page shows as a quote is the text of the rules, not what the model typed. A paragraph number that the model was never shown counts as a mistake too. It gets one chance to correct itself. After that nothing of the answer is shown, only the closest paragraphs.
+**The model cannot invent a source.** It points at a passage and quotes it. The code looks the quote up, word for word and in one piece, and adds paragraph and page. What the page shows as a quote is the text of the rules, not what the model typed. A paragraph number that the model was never shown counts as a mistake too. The model gets one chance to correct itself. After that nothing of the answer is shown, only the closest paragraphs.
 
 ## Try it
 
@@ -59,7 +59,7 @@ The search is measured on the 428 questions for which the catalogue names narrow
 | Same room for text, 10,000 characters | By words | By meaning | Both |
 | --- | ---: | ---: | ---: |
 | Cut by paragraph | 78% | 78% | **84%** |
-| Cut every 1,000 characters, 200 overlap | 79% | 62% | 78% |
+| Cut every 1,000 characters, 200 overlap | 78% | 63% | 78% |
 
 The model gets 16 passages. For 393 of the 428 questions (92%) the right paragraph is among them.
 

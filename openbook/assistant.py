@@ -10,7 +10,7 @@ from openbook.embed import Embedder
 from openbook.model import Model, Usage
 from openbook.search import Passage
 
-ENOUGH = 16  # passages handed to the model
+ENOUGH = 16  # paragraphs handed to the model, on top of the table rows
 
 
 @dataclass
@@ -41,7 +41,7 @@ class Assistant:
             ids += search.fused(
                 search.by_words(db, self.edition, text), search.by_meaning(db, self.edition, vector)
             )
-            return found + search.fetch(db, list(dict.fromkeys(ids))[: ENOUGH - len(found)])
+            return found + search.fetch(db, list(dict.fromkeys(ids))[:ENOUGH])
 
     def ask(self, model: Model | None, question: str) -> Reply:
         with self.db.connection() as db:

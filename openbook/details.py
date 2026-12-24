@@ -14,15 +14,21 @@ from openbook.check import plain
 from openbook.search import Passage
 from openbook.tables import COLUMNS, Substance
 
-UN = re.compile(r"\b(?:UN|Stoffnummer)[\s-]*(?:Nr\.?|Nummer)?\s*(\d{4})\b", re.I)
-MASS = re.compile(r"\d\s*(?:t|kg)\b")
-GROUP = re.compile(r"\b(?:Verpackungsgruppe|VG|PG)\s*(III|II|I)\b", re.I)
 
+def _listed(word: str, item: str) -> re.Pattern[str]:
+    """A word with one or more items behind it: "UN 1263 und 1203", "Verpackungsgruppe II oder III"."""
+    more = rf"(?:\s*(?:,|/|und|oder|sowie|bis)\s*{item})*"
+    return re.compile(rf"\b(?:{word})[\s:.-]*({item}{more})", re.I)
+
+
+UN = _listed(r"UN(?:[\s-]*(?:Nr|Nummern?))?|Stoffnummern?", r"\d{4}\b(?!\s*(?:kg|t|l|Liter)\b)")
+GROUP = _listed(r"Verpackungsgruppen?|VG|PG", r"(?:I{1,3}|[1-3])\b")
+MASS = re.compile(r"\d\s*(?:t|kg)\b")
 CAPITALS = re.compile(r"[A-ZÄÖÜ]{3,}")  # the tables print the names of substances this way
 
 # Words in a question that point to a column of table A. The first match wins.
 ASKED = [
-    (re.compile(r"\bkegel|\blichte?r?\b|\bbezeichnet\b", re.I), "12"),
+    (re.compile(r"\bkegel|\b(?:signal)?lichte?r?\b|\bbezeichnet\b", re.I), "12"),
     (re.compile(r"begrenzte[nr]? menge", re.I), "7a"),
     (re.compile(r"freigestellte[nr]? menge", re.I), "7b"),
     (re.compile(r"gefahrzettel", re.I), "5"),
@@ -64,7 +70,7 @@ class Missing:
 
 
 def substances(db: psycopg.Connection, edition: str, question: str) -> list[Substance]:
-    numbers = list(dict.fromkeys(UN.findall(question)))
+    numbers = re.findall(r"\d{4}", " ".join(UN.findall(question)))
     rows = db.execute(
         "select source, un, name, page, cells from substance where edition = %s and un = any(%s) order by id",
         [edition, numbers],
@@ -73,13 +79,15 @@ def substances(db: psycopg.Connection, edition: str, question: str) -> list[Subs
 
 
 def column_asked(question: str) -> str | None:
-    words = CAPITALS.sub("", question)  # "BATTERIEN IN AUSRÜSTUNGEN" does not ask for the equipment
+    # "BATTERIEN IN AUSRÜSTUNGEN" does not ask for the equipment.
+    words = question if question.isupper() else CAPITALS.sub("", question)
     return next((column for pattern, column in ASKED if pattern.search(words)), None)
 
 
 def fitting(question: str, rows: list[Substance]) -> list[Substance]:
     """The rows of one UN number that agree with everything the question says about it."""
-    groups = {group.upper() for group in GROUP.findall(question)}
+    said = re.findall(r"\w+", " ".join(GROUP.findall(question)).upper())
+    groups = {"I" * int(group) if group.isdigit() else group for group in said}
     words = set(re.findall(r"[\w.]*\w", question))
     named = [row.name for row in rows if plain(row.name) in plain(question)]
     for agrees in (
@@ -122,7 +130,7 @@ def missing(question: str, rows: list[Substance]) -> Missing | None:
     return next(settles, gaps[0] if gaps else None)
 
 
-def as_passages(question: str, rows: list[Substance], most: int = 8) -> list[Passage]:
+def as_passages(question: str, rows: list[Substance], most: int = 12) -> list[Passage]:
     """The rows that fit the question, in words, so that the model reads values and never a grid.
 
     They come from each table and UN number in turn, so that a long entry does not crowd out the others.

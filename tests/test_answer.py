@@ -40,12 +40,42 @@ def test_a_quote_is_word_for_word(quote, real):
     assert bool(check.find(quote, SMOKING.body)) is real
 
 
-def test_a_quote_does_not_cut_a_number():
-    text = "Ab einer Bruttomasse von 1,5 t gilt Absatz 7.1.4.1."
-    assert check.find("Bruttomasse von 1,5 t gilt Absatz 7.1.4.1", text)
-    assert not check.find("Ab einer Bruttomasse von 1", text)
-    assert not check.find("5 t gilt Absatz 7.1.4.1", text)
-    assert not check.find("1,5 t gilt Absatz 7.1.4", text)
+@pytest.mark.parametrize(
+    ("text", "cut"),
+    [
+        (
+            "Ab einer Masse von 1,5 t gilt Absatz 7.1.4.1.",
+            ["Ab einer Masse von 1", "5 t gilt Absatz 7.1.4.1"],
+        ),
+        ("Es gilt der Absatz 7.1.4.1.", ["Es gilt der Absatz 7.1.4"]),
+        ("Für mehr als 3 000 kg gilt das nicht.", ["Für mehr als 3", "000 kg gilt das nicht"]),
+        ("Bei -10 °C oder kälter ist es verboten.", ["10 °C oder kälter ist es verboten"]),
+        ("Höchstens 10^3 Pa sind erlaubt.", ["Höchstens nur 10", "3 Pa sind erlaubt"]),
+        ("Nicht-elektrische Maschinen sind erlaubt.", ["elektrische Maschinen sind erlaubt"]),
+        ("Erlaubt sind Tankschiffe-Neubauten.", ["Erlaubt sind Tankschiffe"]),
+    ],
+)
+def test_a_quote_is_not_cut_out_of_a_number_or_a_compound(text, cut):
+    assert check.find(text, text)
+    assert not any(check.find(quote, text) for quote in cut)
+
+
+def test_a_quote_may_use_other_dashes_and_raised_digits():
+    text = "Für nicht-entzündbare Gase gelten 0,45 m3 (450 Liter) – siehe unten."
+    assert check.find("nicht‑entzündbare Gase gelten 0,45 m³ (450 Liter) - siehe unten", text)
+
+
+@pytest.mark.parametrize(
+    ("said", "invented"),
+    [
+        ("Nach 7.1.2 ist das verboten, siehe auch 7.1.", []),
+        ("Die Grenze liegt bei 3.000 kg oder 1.5 Stunden, seit dem 1.1.2025.", []),
+        ("Das steht in 7.1.9 und in Abschnitt 8.2.", ["7.1.9", "8.2"]),
+    ],
+)
+def test_a_paragraph_number_must_be_one_that_was_shown(said, invented):
+    shown = "[1] 7.1.2 (Betrieb > Rauchen)\nDas Rauchen ist verboten. Danach 1,5 Stunden lüften."
+    assert [complaint.split()[0] for complaint in check.numbers(said, shown)] == invented
 
 
 def test_the_quote_that_is_shown_comes_from_the_rules(model):

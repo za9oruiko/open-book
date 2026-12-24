@@ -4,8 +4,12 @@ import re
 
 from openbook.search import RULE, Passage
 
-SAME = str.maketrans("„“”‚’–—−º\n", '"""\'\'---° ')
+SAME = str.maketrans("„“”‚’‐‑‒–—−º²³\n", '"""\'\'------°23 ')
 AROUND = " .…\"'()[]"  # what a model likes to put around a quote
+
+# A quote is not cut out of a word, a compound or a number.
+START = r"(?<![\w^-])(?:(?!\d)|(?<!\d[ .,]))"
+END = r"(?![\w^-])(?!(?<=\d)[ .,]\d)"
 
 
 def plain(text: str) -> str:
@@ -16,14 +20,14 @@ def plain(text: str) -> str:
 def find(quote: str, text: str) -> str:
     """The quote as it stands in the text, or nothing if it is not there word for word and in one piece.
 
-    Only spaces may differ. The quote must not begin or end inside a word or a number, so "zulässig" is
-    no quote from "unzulässig".
+    Only spaces, capitals and the kind of dash or quotation mark may differ. "Zulässig" is no quote from
+    "unzulässig", "elektrisch" none from "nicht-elektrisch", "000 kg" none from "3 000 kg".
     """
     words = plain(quote).strip(AROUND)
     if len(words) < 15:  # too short to prove anything
         return ""
     letters = r"\s*".join(map(re.escape, "".join(words.split())))
-    found = re.search(rf"(?<!\w)(?<!\d[.,]){letters}(?![.,]?\w)", plain(text))
+    found = re.search(START + letters + END, plain(text))
     return text[slice(*found.span())] if found else ""
 
 

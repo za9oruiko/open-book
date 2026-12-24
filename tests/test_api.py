@@ -1,5 +1,7 @@
 """The page and the request behind it, with a prepared model instead of a real one."""
 
+import json
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -71,17 +73,19 @@ def test_a_failing_model_gives_a_clear_error_without_the_key(client):
     assert "HTTP 401" in reply.text and "secret" not in reply.text
 
 
-@pytest.mark.parametrize("question", ["", "UN", "x" * 1001, " \n " * 5, None])
+@pytest.mark.parametrize("question", ["", "UN", "x" * 2001, " \n " * 5, None])
 def test_questions_have_a_sensible_length(client, question):
     web, _ = client()
     with web:
         assert web.post("/ask", json={"question": question}).status_code == 422
 
 
-def test_odd_white_space_does_no_harm(client):
+def test_odd_characters_do_no_harm(client):
     web, prepared = client(ANSWER)
+    body = json.dumps({"question": "Darf man\0 an \ud800 Bord\nrauchen?"})
     with web:
-        assert web.post("/ask", json={"question": "Darf man\0 an  Bord\nrauchen?"}).status_code == 200
+        sent = web.post("/ask", content=body, headers={"content-type": "application/json"})
+        assert sent.status_code == 200, sent.text
     assert prepared.asked[0]["messages"][1]["content"].endswith("Question: Darf man an Bord rauchen?")
 
 
