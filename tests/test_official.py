@@ -1,5 +1,6 @@
 """The two official PDFs, read and compared with what they say about themselves."""
 
+import hashlib
 import random
 import re
 from collections import Counter
@@ -103,7 +104,9 @@ def test_a_footnote_stands_under_the_paragraph_that_has_its_mark(regulations):
 
 
 def test_rules_are_read_in_order_and_with_text(regulations):
-    assert len(regulations) == 3329
+    assert len(regulations) == 3330
+    text = "\n".join(rule.text for rule in regulations)  # the same on every computer, whatever fonts it has
+    assert hashlib.sha256(text.encode()).hexdigest().startswith("f2d2e428d8184baa")
     assert all(rule.text and rule.page for rule in regulations)
     assert max(len(rule.text) for rule in regulations) < 1600
     assert not any(rule.text.endswith("-") for rule in regulations)  # never cut inside a word

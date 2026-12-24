@@ -21,6 +21,23 @@ SIGNS = str.maketrans(
 )
 
 
+class NoFonts(pypdfium2.PdfSysfontBase):
+    """The rules are printed in Arial, but the PDF does not contain it. Every system would put in a font of
+    its own, and some lines would be joined differently. Without them each computer reads the same text."""
+
+    def EnumFonts(self, _, mapper):
+        pass
+
+    def MapFont(self, *_):
+        return None
+
+    def GetFont(self, *_):
+        return None
+
+
+NoFonts().setup()
+
+
 @dataclass(frozen=True)
 class Piece:
     x0: float

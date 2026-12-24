@@ -56,6 +56,8 @@ jobs:
       - run: .venv/bin/python -m pytest -q tests/test_official.py tests/test_details.py tests/test_embed.py
       - name: The published numbers follow from the published answers
         run: .venv/bin/python -m openbook score --check
+      - name: Measure the search again on this machine
+        run: .venv/bin/python -m openbook compare
 
   container:
     name: Compose from a clean machine, without a key

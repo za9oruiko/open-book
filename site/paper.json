@@ -34,7 +34,7 @@
    },
    "right": "A",
    "choice": "A",
-   "reason": "Die Vorschriften für Tankschiffe verbieten explizit den Betrieb von Heiz-, Koch- und Kühlgeräten mit Kraftstoffen, die einen Flammpunkt von 55 °C oder darunter haben. Diese Einschränkung gilt für alle Tankschiff-Typen.",
+   "reason": "Die Vorschriften für Tankschiffe verbieten explizit den Betrieb von Heizgeräten und Heizkesseln mit Kraftstoffen, deren Flammpunkt 55 °C oder darunter beträgt. Diese Einschränkung gilt für alle Tankschiff-Typen, die gefährliche Güter befördern.",
    "proven": true,
    "rules": [
     {
@@ -244,7 +244,7 @@
    },
    "right": "A",
    "choice": "A",
-   "reason": "Die Passagen 5.4.3.5, 5.4.3.3 und 5.4.3.1 bestätigen, dass die schriftlichen Weisungen den detaillierten Handlungsanweisungen bei Unfällen oder Zwischenfällen enthalten, während der Stauplan nur die Ladungsverteilung dokumentiert.",
+   "reason": "Die Passage 5.4.3.5 enthält den vollständigen Titel und die Einleitung zu den Maßnahmen bei einem Unfall oder Zwischenfall, was die Frage direkt beantwortet.",
    "proven": false,
    "rules": []
   },
@@ -591,7 +591,7 @@
    },
    "right": "B",
    "choice": "B",
-   "reason": "Das Schiff befördert Stoffe der Klasse 4.1 (Schwefel) und Klasse 8 (Salpetersäure), für die in Tabelle A keine Freistellungsmengen angegeben sind. Daher gelten die allgemeinen Vorschriften für die Beförderung von gefährlichen Gütern, die ein Zulassungszeugnis erfordern.",
+   "reason": "Das Schiff befördert Mengen, die weit über die Freistellungen für diese Stoffklassen hinausgehen, und die Ladung umfasst mehrere UN-Nummern. Daher ist ein Zulassungszeugnis erforderlich.",
    "proven": true,
    "rules": [
     {
@@ -601,16 +601,22 @@
      "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=410"
     },
     {
+     "rule": "3.2.1 Tabelle A UN 2031, Zeile 1 von 3",
+     "page": 433,
+     "quote": "SALPETERSÄURE, andere als rotrauchende, mit mehr als 70 % Säure. Klasse: 8; Klassifizierungscode: CO1; Verpackungsgruppe: I; Gefahrzettel: 8+5.1; Begrenzte Mengen: 0; Freigestellte Mengen: E0; Beförderung zugelassen: T; Ausrüstung erforderlich: PP, EP; Anzahl der Kegel/Lichter: 0.",
+     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=433"
+    },
+    {
      "rule": "3.2.1 Tabelle A UN 2448",
      "page": 443,
      "quote": "SCHWEFEL, GESCHMOLZEN. Klasse: 4.1; Klassifizierungscode: F3; Verpackungsgruppe: III; Gefahrzettel: 4.1; Sondervorschriften: 538; Begrenzte Mengen: 0; Freigestellte Mengen: E0; Beförderung zugelassen: T; Ausrüstung erforderlich: PP; Anzahl der Kegel/Lichter: 0.",
      "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=443"
     },
     {
-     "rule": "3.2.1 Tabelle A UN 2031, Zeile 1 von 3",
-     "page": 433,
-     "quote": "SALPETERSÄURE, andere als rotrauchende, mit mehr als 70 % Säure. Klasse: 8; Klassifizierungscode: CO1; Verpackungsgruppe: I; Gefahrzettel: 8+5.1; Begrenzte Mengen: 0; Freigestellte Mengen: E0; Beförderung zugelassen: T; Ausrüstung erforderlich: PP, EP; Anzahl der Kegel/Lichter: 0.",
-     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=433"
+     "rule": "1.16.1.1.1",
+     "page": 169,
+     "quote": "Trockengüterschiffe, die gefährliche Güter über die Freimengen hinaus befördern, Schiffe nach Absatz 7.1.2.19.1, Tankschiffe, die gefährliche Güter befördern, und Schiffe nach Absatz 7.2.2.19.3 müssen mit einem auf sie ausgestelltem Zulassungszeugnis versehen sein",
+     "link": "https://www.ccr-zkr.org/sites/default/files/2025-03/ADN_2025de.pdf#page=169"
     }
    ]
   },

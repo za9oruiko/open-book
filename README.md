@@ -15,7 +15,7 @@ How good is it? Whoever commands a vessel with dangerous goods [has to pass an o
 
 | With the search | Papers passed | Answers with proof | Right among these | Proof is the official paragraph | Seconds | Cost |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| qwen3.5-4b | 1 of 2 | 40 of 59 (68%) | 35 of 40 (88%) | 34 of 37 (92%) | 46 | $0.00 |
+| qwen3.5-4b | 1 of 2 | 40 of 59 (68%) | 35 of 40 (88%) | 35 of 37 (95%) | 46 | $0.00 |
 
 This is a trial with a small free model on a laptop, Qwen3.5 with 4 billion parameters (`Q4_K_M`, llama.cpp b13678, temperature 0). It sat one paper for dry cargo and one for tank vessels, drawn by the official rule, 59 different questions in all. A paper has 30 questions, and 25 right answers pass it.
 
@@ -39,7 +39,7 @@ flowchart LR
     C -->|no, twice| P[A person decides]
 ```
 
-**The rules are cut where the law cuts them.** Each numbered paragraph is one passage, each definition and each special provision too. Only the ones over 1,500 characters are split, if possible between two sentences. With the same room for text, the search finds the right paragraph for 84% of 428 exam questions. The usual way, pieces of 1,000 characters, finds it for 78%. And only a passage that is a paragraph can be cited as one.
+**The rules are cut where the law cuts them.** Each numbered paragraph is one passage, each definition and each special provision too. Only the ones over 1,500 characters are split, if possible between two sentences. With the same room for text, the search finds the right paragraph for 84% of 428 exam questions. The usual way, pieces of 1,000 characters, finds it for 79%. And only a passage that is a paragraph can be cited as one.
 
 **Nothing gets lost on the way in.** Tests compare the text with the official PDFs. No letter is missing or read twice. Outside the tables of substances, every line with content ends up in a paragraph or a title, except one heading whose only paragraph is deleted. The file stores "≤" as a code without a meaning, and it still arrives as "≤". 10⁶ does not turn into 106. A footnote moves from the foot of the page to the paragraph it belongs to.
 
@@ -79,9 +79,9 @@ The search is measured on the 428 questions for which the catalogue names narrow
 | Same room for text, 10,000 characters | By words | By meaning | Both |
 | --- | ---: | ---: | ---: |
 | Cut by paragraph | 78% | 78% | **84%** |
-| Cut every 1,000 characters, 200 overlap | 78% | 63% | 78% |
+| Cut every 1,000 characters, 200 overlap | 78% | 63% | 79% |
 
-Question by question, with both searches: 47 are found only when the rules are cut by paragraph, 24 only when they are cut by length. The model gets 16 paragraphs. For 395 of the 428 questions (92%) the right one is among them.
+Question by question, with both searches: 41 are found only when the rules are cut by paragraph, 23 only when they are cut by length. The model gets 16 paragraphs. For 395 of the 428 questions (92%) the right one is among them.
 
 Search by words is BM25 in plain SQL. Search by meaning uses multilingual-e5-small, which runs on your own machine. The model is quantized, so on another processor these numbers can move by a point or two.
 
