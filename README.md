@@ -25,13 +25,18 @@ In the exam every question needs an answer. In daily use only the answers with p
 ## How it works
 
 ```mermaid
-%%{init: {"flowchart": {"rankSpacing": 25}}}%%
 flowchart TB
-    Q[Question] --> D([Is a detail missing?])
-    D -->|yes| B[Ask back]
-    D -->|no| S[Search the rules] --> M[Language model answers and quotes] --> C([Is the quote really there?])
-    C -->|yes| A[Answer with proof]
-    C -->|no| P[A person decides]
+    subgraph before[Before the model]
+        direction LR
+        Q[Question] --> D([Is a detail missing?]) -->|no| S[Search the rules]
+        D -->|yes, ask back| Q
+    end
+    subgraph after[After the model]
+        direction LR
+        M[Answer with quotes] --> C([Are the quotes really there?]) -->|yes| A[Show it with proof]
+        C -->|no| P[A person decides]
+    end
+    before --> after
 ```
 
 - **The model cannot invent a source.** Code looks up every quote, word for word, in the paragraph it is said to come from.
