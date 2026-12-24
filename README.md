@@ -25,12 +25,11 @@ In the exam every question needs an answer. In daily use only the answers with p
 ## How it works
 
 ```mermaid
-flowchart LR
-    Q[Question] --> D{Is a detail<br/>missing?}
+%%{init: {"flowchart": {"rankSpacing": 25}}}%%
+flowchart TB
+    Q[Question] --> D([Is a detail missing?])
     D -->|yes| B[Ask back]
-    D -->|no| S[Search the rules]
-    S --> M[Language model<br/>answers and quotes]
-    M --> C{Is the quote<br/>really there?}
+    D -->|no| S[Search the rules] --> M[Language model answers and quotes] --> C([Is the quote really there?])
     C -->|yes| A[Answer with proof]
     C -->|no| P[A person decides]
 ```
